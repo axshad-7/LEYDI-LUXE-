@@ -9,8 +9,8 @@
    Replace these with your real details before publishing.
 ------------------------------------------------------------------ */
 const CONFIG = {
-  whatsappNumber: "918714784331",   // country code + number, no + or spaces
-  instagramHandle: "leydiluxe"
+  whatsappNumber: "918714784331", // country code + number, no + or spaces
+  instagramHandle: "leydiluxe",
 };
 
 /* ---------- ICONS --------------------------------------------------
@@ -18,117 +18,56 @@ const CONFIG = {
    category and product imagery (no external image dependency).
 --------------------------------------------------------------------*/
 window.ICONS = {};
-const ICONS = window.ICONS = {
+const ICONS = (window.ICONS = {
   Neckpiece: `<svg viewBox="0 0 64 64"><path d="M10 8c0 14 9 24 22 24s22-10 22-24"/><circle cx="32" cy="40" r="6"/></svg>`,
   ring: `<svg viewBox="0 0 64 64"><circle cx="32" cy="38" r="19"/><path d="M24 22 L32 8 L40 22 Z"/></svg>`,
   earrings: `<svg viewBox="0 0 64 64"><path d="M32 6 v10"/><circle cx="32" cy="22" r="6"/><path d="M28 28 q-6 10 0 20 q4 6 8 0 q6-10 0-20 Z"/></svg>`,
   anklets: `<svg viewBox="0 0 64 64"><ellipse cx="32" cy="32" rx="24" ry="10"/><circle cx="32" cy="42" r="3"/><circle cx="20" cy="34" r="3"/><circle cx="44" cy="34" r="3"/></svg>`,
   bangles: `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="22"/><circle cx="32" cy="32" r="15"/></svg>`,
-  bracelets: `<svg viewBox="0 0 64 64"><path d="M8 32 h48"/><circle cx="14" cy="32" r="4"/><circle cx="26" cy="32" r="4"/><circle cx="38" cy="32" r="4"/><circle cx="50" cy="32" r="4"/></svg>`
-};
+  bracelets: `<svg viewBox="0 0 64 64"><path d="M8 32 h48"/><circle cx="14" cy="32" r="4"/><circle cx="26" cy="32" r="4"/><circle cx="38" cy="32" r="4"/><circle cx="50" cy="32" r="4"/></svg>`,
+});
 /* ---------- CATEGORY DATA ------------------------------------------*/
 const CATEGORIES = [
-  { key: "Neckpiece",  name: "Neckpiece", count: "99+ designs", image: "https://i.ibb.co/WJzmRFn/necklace-00002-Photoroom.png" },
-  { key: "ring",      name: "Rings",     count: "50+ designs", image: "https://i.ibb.co/v4bmnhJB/ring-Photoroom.png" },
-  { key: "earrings",  name: "Earrings",  count: "99+ designs", image: "https://i.ibb.co/Lhhdnd1H/earings-Photoroom.png" },
-  { key: "anklets",   name: "Anklets",   count: "99+ designs", image: "https://i.ibb.co/LDJP5XSc/anklets-Photoroom.png" },
-  { key: "bangles",   name: "Bangles",   count: "60+ designs", image: "https://i.ibb.co/LXHPLfXy/bangle-Photoroom.png" },
-  { key: "bracelets", name: "Bracelets", count: "70+ designs", image: "https://i.ibb.co/ycsV6BTR/bracelets-Photoroom.png" }
+  {
+    key: "Neckpiece",
+    name: "Neckpiece",
+    count: "99+ designs",
+    image: "https://i.ibb.co/WJzmRFn/necklace-00002-Photoroom.png",
+  },
+  {
+    key: "ring",
+    name: "Rings",
+    count: "50+ designs",
+    image: "https://i.ibb.co/v4bmnhJB/ring-Photoroom.png",
+  },
+  {
+    key: "earrings",
+    name: "Earrings",
+    count: "99+ designs",
+    image: "https://i.ibb.co/Lhhdnd1H/earings-Photoroom.png",
+  },
+  {
+    key: "anklets",
+    name: "Anklets",
+    count: "99+ designs",
+    image: "https://i.ibb.co/LDJP5XSc/anklets-Photoroom.png",
+  },
+  {
+    key: "bangles",
+    name: "Bangles",
+    count: "60+ designs",
+    image: "https://i.ibb.co/LXHPLfXy/bangle-Photoroom.png",
+  },
+  {
+    key: "bracelets",
+    name: "Bracelets",
+    count: "70+ designs",
+    image: "https://i.ibb.co/ycsV6BTR/bracelets-Photoroom.png",
+  },
 ];
 
 /* ---------- PRODUCT DATA -------------------------------------------*/
-const PRODUCTS = [
-    { name: "Pink heart neckpiece", category: "Neckpiece", code: "N060", icon: "Neckpiece", image: "https://i.ibb.co/hR7jQB23/Blush-heart-neckpiece.png", desc: "Timeless Heart Elegance Necklace.", price: "₹250", originalPrice: "₹320", discount: 30, inStock: false },
-  { name: "Faye Twist Ring", category: "ring", icon: "ring", desc: "Two bands twisted into one, brushed to a soft matte finish.", price: "₹1,450" },
-  { name: "Double tulip buds", category: "earrings", icon: "earrings", desc: "Featherweight drops that catch the light with every turn.", price: "₹250" },
-  { name: "Four leaf clover", category: "anklets", icon: "anklets",  desc: "Fine link chain finished with a trio of soft charms.", price: "250" },
-  { name: "Noor Stacking Bangle", category: "bangles", icon: "bangles", desc: "A slender bangle designed to be worn two or three at once.", price: "₹1,590" },
-  { name: "Elowen Tennis Bracelet", category: "bracelets", icon: "bracelets", desc: "Continuous line of stones set edge to edge.", price: "₹2,980" },
-    { name: "Double tulips", category: "Neckpiece", code: "N059", icon: "Neckpiece", image: "https://i.ibb.co/wrdh5sdQ/Double-tulip-buds.png" , desc: "Blushing Tulip Elegance Necklace.",  price: "₹250", originalPrice: "₹320", discount: 30 },
-  { name: "Faye Twist Ring", category: "ring", icon: "ring", desc: "Two bands twisted into one, brushed to a soft matte finish.", price: "₹1,450" },
-  { name: "Ondine Hoop Earrings", category: "earrings", icon: "earrings", desc: "Clean, medium hoops that go from desk to dinner.", price: "₹1,190" },
-  { name: "Lumen Charm Anklet", category: "anklets", icon: "anklets", desc: "Adjustable anklet with a single star charm.", price: "₹860" },
-  { name: "Vera Cuff Bangle", category: "bangles", icon: "bangles", desc: "An open cuff with a subtle hammered texture.", price: "₹1,760" },
-  { name: "Iris Beaded Bracelet", category: "bracelets", icon: "bracelets", desc: "Hand-strung beads finished with a gold clasp.", price: "₹1,020" },
-    { name: "Cherry neckpiece", category: "Neckpiece", code: "N057", icon: "Neckpiece", image: "https://i.ibb.co/8DxGjwky/Cherry-neckpiece.png", desc: "Cherry Blossom Crystal Necklace.",  price: "₹250", originalPrice: "₹320", discount: 30 },
-  { name: "Faye Twist Ring", category: "ring", icon: "ring", desc: "Two bands twisted into one, brushed to a soft matte finish.", price: "₹1,450" },
-  { name: "Double tulip buds", category: "earrings", icon: "earrings", desc: "Featherweight drops that catch the light with every turn.", price: "₹250" },
-  { name: "Four leaf clover", category: "anklets", icon: "anklets", desc: "Fine link chain finished with a trio of soft charms.", price: "250" },
-  { name: "Noor Stacking Bangle", category: "bangles", icon: "bangles", desc: "A slender bangle designed to be worn two or three at once.", price: "₹1,590" },
-  { name: "Elowen Tennis Bracelet", category: "bracelets", icon: "bracelets", desc: "Continuous line of stones set edge to edge.", price: "₹2,980" },
-    { name: "Heart lock ", category: "Neckpiece", code: "N046", icon: "Neckpiece", image: "https://i.ibb.co/hxD1nsrb/Pink-love-lock.png" , desc: "Love Lock Crystal Necklace.",  price: "₹190", originalPrice: "₹260", discount: 25 },
-  { name: "Faye Twist Ring", category: "ring", icon: "ring", desc: "Two bands twisted into one, brushed to a soft matte finish.", price: "₹1,450" },
-  { name: "Double tulip buds", category: "earrings", icon: "earrings",  desc: "Featherweight drops that catch the light with every turn.", price: "₹250" },
-  { name: "Four leaf clover", category: "anklets", icon: "anklets", desc: "Fine link chain finished with a trio of soft charms.", price: "250" },
-  { name: "Noor Stacking Bangle", category: "bangles", icon: "bangles", desc: "A slender bangle designed to be worn two or three at once.", price: "₹1,590" },
-  { name: "Elowen Tennis Bracelet", category: "bracelets", icon: "bracelets", desc: "Continuous line of stones set edge to edge.", price: "₹2,980" },
-    { name: "Pink flower", category: "Neckpiece", code: "N051", icon: "Neckpiece", image: "https://i.ibb.co/q3wjgwDq/PInk-daisy.png" , desc: "Radiant Pink Bloom Necklace.",  price: "₹250", originalPrice: "₹320", discount: 30 },
-  { name: "Faye Twist Ring", category: "ring", icon: "ring", desc: "Two bands twisted into one, brushed to a soft matte finish.", price: "₹1,450" },
-  { name: "Double tulip buds", category: "earrings", icon: "earrings",  desc: "Featherweight drops that catch the light with every turn.", price: "₹250" },
-  { name: "Four leaf clover", category: "anklets", icon: "anklets", desc: "Fine link chain finished with a trio of soft charms.", price: "250" },
-  { name: "Noor Stacking Bangle", category: "bangles", icon: "bangles", desc: "A slender bangle designed to be worn two or three at once.", price: "₹1,590" },
-  { name: "Elowen Tennis Bracelet", category: "bracelets", icon: "bracelets", desc: "Continuous line of stones set edge to edge.", price: "₹2,980" },
-    { name: "petal pink", category: "Neckpiece", code: "N055", icon: "Neckpiece", image: "https://i.ibb.co/wZd9QCHw/Four-leaf-clover.png" , desc: "Pink Clover Bloom Necklace.", price: "₹250", originalPrice: "₹320", discount: 30, inStock: false },
-  { name: "Faye Twist Ring", category: "ring", icon: "ring", desc: "Two bands twisted into one, brushed to a soft matte finish.", price: "₹1,450" },
-  { name: "Double tulip buds", category: "earrings", icon: "earrings",  desc: "Featherweight drops that catch the light with every turn.", price: "₹250" },
-  { name: "Four leaf clover", category: "anklets", icon: "anklets", desc: "Fine link chain finished with a trio of soft charms.", price: "250" },
-  { name: "Noor Stacking Bangle", category: "bangles", icon: "bangles", desc: "A slender bangle designed to be worn two or three at once.", price: "₹1,590" },
-  { name: "Elowen Tennis Bracelet", category: "bracelets", icon: "bracelets", desc: "Continuous line of stones set edge to edge.", price: "₹2,980" },
-    { name: "premium tulip", category: "Neckpiece", code: "N063", icon: "Neckpiece", image: "https://i.ibb.co/Q38V27wq/Chat-GPT-Image-Jul-8-2026-02-26-37-PM.png" , desc: "Golden Tulip Bloom Necklace.", price: "₹250", originalPrice: "₹320", discount: 30 , inStock: false},
-  { name: "Faye Twist Ring", category: "ring", icon: "ring", desc: "Two bands twisted into one, brushed to a soft matte finish.", price: "₹1,450" },
-  { name: "Double tulip buds", category: "earrings", icon: "earrings",  desc: "Featherweight drops that catch the light with every turn.", price: "₹250" },
-  { name: "Four leaf clover", category: "anklets", icon: "anklets", desc: "Fine link chain finished with a trio of soft charms.", price: "250" },
-  { name: "Noor Stacking Bangle", category: "bangles", icon: "bangles", desc: "A slender bangle designed to be worn two or three at once.", price: "₹1,590" },
-  { name: "Elowen Tennis Bracelet", category: "bracelets", icon: "bracelets", desc: "Continuous line of stones set edge to edge.", price: "₹2,980" },
-    { name: "purple daisy", category: "Neckpiece", code: "N052", icon: "Neckpiece", image: "https://i.ibb.co/JF87TYMP/Violet-patel.png"  , desc: "Royal Amethyst Daisy Necklace.",  price: "₹250", originalPrice: "₹320", discount: 30 },
-  { name: "Faye Twist Ring", category: "ring", icon: "ring", desc: "Two bands twisted into one, brushed to a soft matte finish.", price: "₹1,450" },
-  { name: "Double tulip buds", category: "earrings", icon: "earrings",  desc: "Featherweight drops that catch the light with every turn.", price: "₹250" },
-  { name: "Four leaf clover", category: "anklets", icon: "anklets", desc: "Fine link chain finished with a trio of soft charms.", price: "250" },
-  { name: "Noor Stacking Bangle", category: "bangles", icon: "bangles", desc: "A slender bangle designed to be worn two or three at once.", price: "₹1,590" },
-  { name: "Elowen Tennis Bracelet", category: "bracelets", icon: "bracelets", desc: "Continuous line of stones set edge to edge.", price: "₹2,980" },
-    { name: "Minimal 4 petal", category: "Neckpiece", code: "N052", icon: "Neckpiece", image: "https://i.ibb.co/Q7Y1hvzR/Chat-GPT-Image-Jul-8-2026-10-36-07-PM.png"  , desc: "Royal Amethyst Daisy Necklace.",  price: "₹190", originalPrice: "₹320", discount: 30 },
-  { name: "Faye Twist Ring", category: "ring", icon: "ring", desc: "Two bands twisted into one, brushed to a soft matte finish.", price: "₹1,450" },
-  { name: "Double tulip buds", category: "earrings", icon: "earrings",  desc: "Featherweight drops that catch the light with every turn.", price: "₹250" },
-  { name: "Four leaf clover", category: "anklets", icon: "anklets", desc: "Fine link chain finished with a trio of soft charms.", price: "250" },
-  { name: "Noor Stacking Bangle", category: "bangles", icon: "bangles", desc: "A slender bangle designed to be worn two or three at once.", price: "₹1,590" },
-  { name: "Elowen Tennis Bracelet", category: "bracelets", icon: "bracelets", desc: "Continuous line of stones set edge to edge.", price: "₹2,980" },
-    { name: "purple daisy", category: "Neckpiece", code: "N052", icon: "Neckpiece", image: "https://i.ibb.co/4w0vSHbL/Chat-GPT-Image-Jul-8-2026-10-41-15-PM.png"  , desc: "Royal Amethyst Daisy Necklace.",  price: "₹190", originalPrice: "₹320", discount: 30 },
-  { name: "Faye Twist Ring", category: "ring", icon: "ring", desc: "Two bands twisted into one, brushed to a soft matte finish.", price: "₹1,450" },
-  { name: "Double tulip buds", category: "earrings", icon: "earrings",  desc: "Featherweight drops that catch the light with every turn.", price: "₹250" },
-  { name: "Four leaf clover", category: "anklets", icon: "anklets", desc: "Fine link chain finished with a trio of soft charms.", price: "250" },
-  { name: "Noor Stacking Bangle", category: "bangles", icon: "bangles", desc: "A slender bangle designed to be worn two or three at once.", price: "₹1,590" },
-  { name: "Elowen Tennis Bracelet", category: "bracelets", icon: "bracelets", desc: "Continuous line of stones set edge to edge.", price: "₹2,980" },
-    { name: "purple daisy", category: "Neckpiece", code: "N052", icon: "Neckpiece", image: "https://i.ibb.co/Q7WHT2gc/Chat-GPT-Image-Jul-8-2026-10-46-57-PM.png"  , desc: "Royal Amethyst Daisy Necklace.",  price: "₹190", originalPrice: "₹320", discount: 30 },
-  { name: "Faye Twist Ring", category: "ring", icon: "ring", desc: "Two bands twisted into one, brushed to a soft matte finish.", price: "₹1,450" },
-  { name: "Double tulip buds", category: "earrings", icon: "earrings",  desc: "Featherweight drops that catch the light with every turn.", price: "₹250" },
-  { name: "Four leaf clover", category: "anklets", icon: "anklets", desc: "Fine link chain finished with a trio of soft charms.", price: "250" },
-  { name: "Noor Stacking Bangle", category: "bangles", icon: "bangles", desc: "A slender bangle designed to be worn two or three at once.", price: "₹1,590" },
-  { name: "Elowen Tennis Bracelet", category: "bracelets", icon: "bracelets", desc: "Continuous line of stones set edge to edge.", price: "₹2,980" },
-    { name: "purple daisy", category: "Neckpiece", code: "N052", icon: "Neckpiece", image: "https://i.ibb.co/Lh1nb5Np/Chat-GPT-Image-Jul-8-2026-10-52-47-PM.png" , desc: "Royal Amethyst Daisy Necklace.",  price: "₹190", originalPrice: "₹320", discount: 30 },
-  { name: "Faye Twist Ring", category: "ring", icon: "ring", desc: "Two bands twisted into one, brushed to a soft matte finish.", price: "₹1,450" },
-  { name: "Double tulip buds", category: "earrings", icon: "earrings",  desc: "Featherweight drops that catch the light with every turn.", price: "₹250" },
-  { name: "Four leaf clover", category: "anklets", icon: "anklets", desc: "Fine link chain finished with a trio of soft charms.", price: "250" },
-  { name: "Noor Stacking Bangle", category: "bangles", icon: "bangles", desc: "A slender bangle designed to be worn two or three at once.", price: "₹1,590" },
-  { name: "Elowen Tennis Bracelet", category: "bracelets", icon: "bracelets", desc: "Continuous line of stones set edge to edge.", price: "₹2,980" },
-    { name: "Moon big stone", category: "Neckpiece", code: "N054", icon: "Neckpiece", image: "https://i.ibb.co/r2PNsDHH/moon-big-stone.jpg"  , desc: "Royal Amethyst Daisy Necklace.",  price: "₹190", originalPrice: "₹320", discount: 30 },
-  { name: "Faye Twist Ring", category: "ring", icon: "ring", desc: "Two bands twisted into one, brushed to a soft matte finish.", price: "₹1,450" },
-  { name: "Double tulip buds", category: "earrings", icon: "earrings",  desc: "Featherweight drops that catch the light with every turn.", price: "₹250" },
-  { name: "Four leaf clover", category: "anklets", icon: "anklets", desc: "Fine link chain finished with a trio of soft charms.", price: "250" },
-  { name: "Noor Stacking Bangle", category: "bangles", icon: "bangles", desc: "A slender bangle designed to be worn two or three at once.", price: "₹1,590" },
-  { name: "Elowen Tennis Bracelet", category: "bracelets", icon: "bracelets", desc: "Continuous line of stones set edge to edge.", price: "₹2,980" },
-      { name: "princess white stone", category: "Neckpiece", code: "N057", icon: "Neckpiece", image: "https://i.ibb.co/6cZC52bX/princess-white-stone.jpg"  , desc: "Royal Amethyst Daisy Necklace.",  price: "₹250", originalPrice: "₹320", discount: 30, inStock: false },
-  { name: "Faye Twist Ring", category: "ring", icon: "ring", desc: "Two bands twisted into one, brushed to a soft matte finish.", price: "₹1,450" },
-  { name: "Double tulip buds", category: "earrings", icon: "earrings",  desc: "Featherweight drops that catch the light with every turn.", price: "₹250" },
-  { name: "Four leaf clover", category: "anklets", icon: "anklets", desc: "Fine link chain finished with a trio of soft charms.", price: "250" },
-  { name: "Noor Stacking Bangle", category: "bangles", icon: "bangles", desc: "A slender bangle designed to be worn two or three at once.", price: "₹1,590" },
-  { name: "Elowen Tennis Bracelet", category: "bracelets", icon: "bracelets", desc: "Continuous line of stones set edge to edge.", price: "₹2,980" },
-      { name: "Orange", category: "Neckpiece", code: "N062", icon: "Neckpiece", image: "https://i.ibb.co/prK8MXn5/orange.jpg"  , desc: "Royal Amethyst Daisy Necklace.",  price: "₹280", originalPrice: "₹320", discount: 30 },
-  { name: "Faye Twist Ring", category: "ring", icon: "ring", desc: "Two bands twisted into one, brushed to a soft matte finish.", price: "₹1,450" },
-  { name: "Double tulip buds", category: "earrings", icon: "earrings",  desc: "Featherweight drops that catch the light with every turn.", price: "₹250" },
-  { name: "Four leaf clover", category: "anklets", icon: "anklets", desc: "Fine link chain finished with a trio of soft charms.", price: "250" },
-  { name: "Noor Stacking Bangle", category: "bangles", icon: "bangles", desc: "A slender bangle designed to be worn two or three at once.", price: "₹1,590" },
-  { name: "Elowen Tennis Bracelet", category: "bracelets", icon: "bracelets", desc: "Continuous line of stones set edge to edge.", price: "₹2,980" },
-];
+let PRODUCTS = [];
 
 /* ---------- AUTO-TRIM TRANSPARENT IMAGE MARGINS -------------------------
    Reads each product image's pixel data, finds the bounding box of the
@@ -139,7 +78,11 @@ const PRODUCTS = [
    access), it's left as-is and the CSS scale fallback below takes over.
 --------------------------------------------------------------------*/
 function autoTrimTransparentImage(imgEl) {
-  if (imgEl.dataset.trimmed === "true" || imgEl.dataset.trimAttempted === "true") return;
+  if (
+    imgEl.dataset.trimmed === "true" ||
+    imgEl.dataset.trimAttempted === "true"
+  )
+    return;
   imgEl.dataset.trimAttempted = "true";
 
   try {
@@ -155,7 +98,10 @@ function autoTrimTransparentImage(imgEl) {
 
     const { data } = ctx.getImageData(0, 0, w, h);
     const alphaThreshold = 10;
-    let minX = w, minY = h, maxX = 0, maxY = 0;
+    let minX = w,
+      minY = h,
+      maxX = 0,
+      maxY = 0;
     let found = false;
 
     for (let y = 0; y < h; y += 2) {
@@ -190,7 +136,9 @@ function autoTrimTransparentImage(imgEl) {
     const out = document.createElement("canvas");
     out.width = trimW;
     out.height = trimH;
-    out.getContext("2d").drawImage(canvas, minX, minY, trimW, trimH, 0, 0, trimW, trimH);
+    out
+      .getContext("2d")
+      .drawImage(canvas, minX, minY, trimW, trimH, 0, 0, trimW, trimH);
 
     imgEl.dataset.trimmed = "true";
     imgEl.src = out.toDataURL("image/png");
@@ -205,21 +153,21 @@ window.autoTrimTransparentImage = autoTrimTransparentImage;
 
 /** Builds a wa.me link pre-filled with a product enquiry message. */
 function buildWhatsappLink(product) {
-const lines = [
-  "Hi Leydi Luxe!",
-  "",
-  "I'm interested in this product:",
-  "",
-  `Product Name: ${product.name}`,
-  `Category: ${capitalize(product.category)}`,
-  `Product Code: ${product.code}`,
-  "",
-  "Product Image below:",
-  "",
-  product.image,
-  "",
-  "Could you please provide more details?"
-];
+  const lines = [
+    "Hi Leydi Luxe!",
+    "",
+    "I'm interested in this product:",
+    "",
+    `Product Name: ${product.name}`,
+    `Category: ${capitalize(product.category)}`,
+    `Product Code: ${product.code}`,
+    "",
+    "Product Image below:",
+    "",
+    product.image,
+    "",
+    "Could you please provide more details?",
+  ];
   const text = encodeURIComponent(lines.join("\n"));
   return `https://wa.me/${CONFIG.whatsappNumber}?text=${text}`;
 }
@@ -235,13 +183,15 @@ function capitalize(word) {
 /* ---------- RENDER: CATEGORIES ---------------------------------------*/
 function renderCategories() {
   const grid = document.getElementById("categoryGrid");
-  grid.innerHTML = CATEGORIES.map((cat, i) => `
+  grid.innerHTML = CATEGORIES.map(
+    (cat, i) => `
     <button type="button" class="category-card reveal" style="transition-delay:${i * 60}ms" data-key="${cat.key}">
       <div class="arch-frame"><img src="${cat.image}" alt="${cat.name}" loading="lazy"></div>
       <h3>${cat.name}</h3>
       <p>${cat.count}</p>
     </button>
-  `).join("");
+  `,
+  ).join("");
 
   grid.addEventListener("click", (e) => {
     const card = e.target.closest(".category-card");
@@ -252,28 +202,36 @@ function renderCategories() {
 
 /** Applies a category filter to the product grid and scrolls it into view. */
 function goToCategory(key) {
-  document.querySelectorAll(".filter-chip").forEach(chip => {
+  document.querySelectorAll(".filter-chip").forEach((chip) => {
     chip.classList.toggle("active", chip.dataset.filter === key);
   });
   activeCategory = key;
   renderProducts();
-  document.getElementById("products").scrollIntoView({ behavior: "smooth", block: "start" });
+  document
+    .getElementById("products")
+    .scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 /* ---------- RENDER: FILTER CHIPS --------------------------------------*/
 function renderFilters() {
   const row = document.getElementById("filterRow");
-  const keys = ["all", ...CATEGORIES.map(c => c.key)];
-  row.innerHTML = keys.map(key => `
+  const keys = ["all", ...CATEGORIES.map((c) => c.key)];
+  row.innerHTML = keys
+    .map(
+      (key) => `
     <button class="filter-chip${key === "all" ? " active" : ""}" data-filter="${key}">
       ${key === "all" ? "All Pieces" : capitalize(key)}
     </button>
-  `).join("");
+  `,
+    )
+    .join("");
 
-row.addEventListener("click", (e) => {
+  row.addEventListener("click", (e) => {
     const chip = e.target.closest(".filter-chip");
     if (!chip) return;
-    row.querySelectorAll(".filter-chip").forEach(c => c.classList.remove("active"));
+    row
+      .querySelectorAll(".filter-chip")
+      .forEach((c) => c.classList.remove("active"));
     chip.classList.add("active");
     activeCategory = chip.dataset.filter;
     renderProducts();
@@ -283,11 +241,11 @@ row.addEventListener("click", (e) => {
 /* ---------- RENDER: PRODUCTS -------------------------------------------*/
 /* ---------- FILTER / VIEW STATE ---------------------------------------*/
 let activeCategory = "all";
-let activeStock = new Set();     // subset of "in" | "out"; empty = no restriction
+let activeStock = new Set(); // subset of "in" | "out"; empty = no restriction
 let activePriceMin = null;
 let activePriceMax = null;
 let activeSort = "new-old";
-let activeView = "grid";         // grid | list
+let activeView = "grid"; // grid | list
 let activeSearchTerm = "";
 let cart = {}; // key -> { product, qty }
 const CART_STORAGE_KEY = "leydiluxe-cart";
@@ -303,11 +261,17 @@ function loadWishlist() {
   try {
     const raw = localStorage.getItem(WISHLIST_STORAGE_KEY);
     if (raw) wishlist = JSON.parse(raw);
-  } catch (e) { wishlist = {}; }
+  } catch (e) {
+    wishlist = {};
+  }
 }
 
 function saveWishlist() {
-  try { localStorage.setItem(WISHLIST_STORAGE_KEY, JSON.stringify(wishlist)); } catch (e) { /* ignore */ }
+  try {
+    localStorage.setItem(WISHLIST_STORAGE_KEY, JSON.stringify(wishlist));
+  } catch (e) {
+    /* ignore */
+  }
 }
 
 function isWishlisted(product) {
@@ -321,6 +285,13 @@ function toggleWishlist(product) {
   } else {
     wishlist[key] = product;
   }
+  saveWishlist();
+  updateWishlistBadge();
+  syncWishlistHearts();
+  renderWishlist();
+}
+function clearWishlist() {
+  wishlist = {};
   saveWishlist();
   updateWishlistBadge();
   syncWishlistHearts();
@@ -342,7 +313,7 @@ function updateWishlistBadge() {
 
 /** Keeps every heart icon on-page (product grid) visually in sync with wishlist state. */
 function syncWishlistHearts() {
-  document.querySelectorAll(".wishlist-heart").forEach(btn => {
+  document.querySelectorAll(".wishlist-heart").forEach((btn) => {
     const key = btn.dataset.key;
     const active = Boolean(wishlist[key]);
     btn.classList.toggle("active", active);
@@ -373,9 +344,13 @@ function renderWishlist() {
       continueBtn.addEventListener("click", () => {
         document.getElementById("wishlistDrawer").classList.remove("open");
         document.getElementById("wishlistOverlay").classList.remove("open");
-        document.getElementById("wishlistDrawer").setAttribute("aria-hidden", "true");
+        document
+          .getElementById("wishlistDrawer")
+          .setAttribute("aria-hidden", "true");
         document.body.style.overflow = "";
-        document.getElementById("products").scrollIntoView({ behavior: "smooth", block: "start" });
+        document
+          .getElementById("products")
+          .scrollIntoView({ behavior: "smooth", block: "start" });
       });
     }
     return;
@@ -384,15 +359,17 @@ function renderWishlist() {
   // Renders each wishlist item using the EXACT same markup/classes as the
   // Products grid card, so it can only ever look identical — no separate
   // wishlist-specific card styles left anywhere to drift out of sync.
-  wrap.innerHTML = items.map((p) => {
-    const key = wishlistKey(p);
-    const soldOut = p.inStock === false;
-    return `
+  wrap.innerHTML = items
+    .map((p) => {
+      const key = wishlistKey(p);
+      const soldOut = p.inStock === false;
+      return `
       <article class="product-card${soldOut ? " is-sold-out" : ""} reveal is-visible">
         <div class="product-media">
-          ${p.image
-            ? `<img src="${p.image}" alt="${p.name}" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'product-media-fallback',innerHTML:(window.ICONS && window.ICONS['${p.icon}']) || ''}))">`
-            : `<div class="product-media-fallback">${ICONS[p.icon] || ""}</div>`
+          ${
+            p.image
+              ? `<img src="${p.image}" alt="${p.name}" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'product-media-fallback',innerHTML:(window.ICONS && window.ICONS['${p.icon}']) || ''}))">`
+              : `<div class="product-media-fallback">${ICONS[p.icon] || ""}</div>`
           }
           ${soldOut ? `<span class="sold-out-badge">Sold Out</span>` : ""}
           <button type="button"
@@ -405,26 +382,40 @@ function renderWishlist() {
         </div>
         <div class="product-body">
           <h3 class="product-name">${p.name}</h3>
-          <span class="product-price">${p.price}</span>
+          <div class="product-price-row">
+            <span class="product-price">${p.price}</span>
+            ${p.originalPrice ? `<span class="product-price-original">${p.originalPrice}</span>` : ""}
+          </div>
           <div class="product-actions">
-            ${soldOut
+          ${
+            soldOut
               ? `<span class="btn-add-cart is-disabled" aria-disabled="true">Sold Out</span>`
-              : `<button type="button" class="btn-add-cart" data-key="${key}">
-                   <svg class="icon" viewBox="0 0 24 24"><path d="M3 4h2l2.4 12.4a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 2-1.6L21 8H6"/><circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg>
-                   Add to Cart
+              : `<button type="button" class="btn-add-cart${isInCart(key) ? " is-added" : ""}" data-key="${key}">
+                   ${
+                     isInCart(key)
+                       ? `Added to Cart`
+                       : `<svg class="icon" viewBox="0 0 24 24"><path d="M3 4h2l2.4 12.4a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 2-1.6L21 8H6"/><circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg> Add to Cart`
+                   }
                  </button>`
-            }
+          }
           </div>
         </div>
       </article>
     `;
-  }).join("");
+    })
+    .join("");
 }
 function setWishlistView(view) {
   wishlistView = view;
   const toggle = document.getElementById("wishlistViewToggle");
-  toggle.querySelectorAll(".view-btn").forEach(b => b.classList.toggle("active", b.dataset.view === view));
-  try { localStorage.setItem("leydiluxe-wishlist-view", view); } catch (e) { /* ignore */ }
+  toggle
+    .querySelectorAll(".view-btn")
+    .forEach((b) => b.classList.toggle("active", b.dataset.view === view));
+  try {
+    localStorage.setItem("leydiluxe-wishlist-view", view);
+  } catch (e) {
+    /* ignore */
+  }
   renderWishlist();
 }
 
@@ -436,33 +427,28 @@ function loadCart() {
   try {
     const raw = localStorage.getItem(CART_STORAGE_KEY);
     if (raw) cart = JSON.parse(raw);
-  } catch (e) { cart = {}; }
+  } catch (e) {
+    cart = {};
+  }
 }
 
 function saveCart() {
-  try { localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart)); } catch (e) { /* ignore */ }
+  try {
+    localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+  } catch (e) {
+    /* ignore */
+  }
 }
 
 function addToCart(product) {
   const key = cartKey(product);
-  if (cart[key]) {
-    cart[key].qty += 1;
-  } else {
-    cart[key] = { product, qty: 1 };
-  }
+  if (cart[key]) return; // already in cart — fixed qty of 1, no duplicates
+  cart[key] = { product, qty: 1 };
   saveCart();
   updateCartBadge();
   renderCart();
+  syncCartButtons();
   showCartToast("Added to cart");
-}
-
-function changeQty(key, delta) {
-  if (!cart[key]) return;
-  cart[key].qty += delta;
-  if (cart[key].qty <= 0) delete cart[key];
-  saveCart();
-  updateCartBadge();
-  renderCart();
 }
 
 function removeFromCart(key) {
@@ -470,6 +456,7 @@ function removeFromCart(key) {
   saveCart();
   updateCartBadge();
   renderCart();
+  syncCartButtons();
 }
 
 function getCartCount() {
@@ -477,7 +464,10 @@ function getCartCount() {
 }
 
 function getCartTotal() {
-  return Object.values(cart).reduce((sum, item) => sum + parsePrice(item.product.price) * item.qty, 0);
+  return Object.entries(cart).reduce((sum, [key, item]) => {
+    const p = PRODUCTS.find((prod) => cartKey(prod) === key) || item.product;
+    return sum + parsePrice(p.price) * item.qty;
+  }, 0);
 }
 
 function updateCartBadge() {
@@ -499,6 +489,24 @@ function showCartToast(message) {
 }
 
 const ICON_TRASH = `<svg viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-13"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>`;
+const ICON_CHECK = `<svg class="icon" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>`;
+
+/** A product is either not in the cart, or in it exactly once (fixed qty of 1). */
+function isInCart(key) {
+  return Boolean(cart[key]);
+}
+
+/** Keeps every Add to Cart button on-page in sync with cart state. */
+function syncCartButtons() {
+  document.querySelectorAll(".btn-add-cart[data-key]").forEach((btn) => {
+    const key = btn.dataset.key;
+    const inCart = isInCart(key);
+    btn.classList.toggle("is-added", inCart);
+    btn.innerHTML = inCart
+      ? `Added to Cart`
+      : `<svg class="icon" viewBox="0 0 24 24"><path d="M3 4h2l2.4 12.4a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 2-1.6L21 8H6"/><circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg> Add to Cart`;
+  });
+}
 
 function renderCart() {
   const wrap = document.getElementById("cartItems");
@@ -507,10 +515,15 @@ function renderCart() {
   if (entries.length === 0) {
     wrap.innerHTML = `<p class="cart-empty">Your cart is empty.</p>`;
   } else {
-    wrap.innerHTML = entries.map(([key, item]) => {
-      const p = item.product;
-      const lineTotal = parsePrice(p.price) * item.qty;
-      return `
+    wrap.innerHTML = entries
+      .map(([key, item]) => {
+        // Always use the current product data from PRODUCTS, not the
+        // possibly-stale snapshot saved in localStorage when the item was
+        // first added — this guarantees price edits are reflected everywhere
+        // instantly, with no cached/mismatched values.
+        const p =
+          PRODUCTS.find((prod) => cartKey(prod) === key) || item.product;
+        return `
         <div class="cart-line" data-key="${key}">
           <div class="cart-line-media">
             ${p.image ? `<img src="${p.image}" alt="${p.name}">` : ""}
@@ -518,31 +531,33 @@ function renderCart() {
           <div class="cart-line-body">
             <span class="cart-line-category">${capitalize(p.category)}</span>
             <span class="cart-line-name">${p.name}</span>
-            <span class="cart-line-price">${p.price}</span>
-            <span class="cart-line-qty">Qty: ${item.qty}</span>
+            <div class="cart-line-price-row">
+              ${p.originalPrice ? `<span class="cart-line-price-original">${p.originalPrice}</span>` : ""}
+              <span class="cart-line-price">${p.price}</span>
+            </div>
           </div>
           <button type="button" class="cart-line-remove" aria-label="Remove item">${ICON_TRASH}</button>
         </div>
       `;
-    }).join("");
+      })
+      .join("");
   }
 
-  document.getElementById("cartSubtotal").textContent = `₹${getCartTotal().toLocaleString("en-IN")}`;
+  document.getElementById("cartSubtotal").textContent =
+    `₹${getCartTotal().toLocaleString("en-IN")}`;
 }
 
 function buildOrderWhatsappMessage(details) {
-  const lines = [
-    "Hi Leydi Luxe! I'd like to place an order.",
-    "",
-    "Order:",
-  ];
-  Object.values(cart).forEach(item => {
-    const p = item.product;
+  const lines = ["Hi Leydi Luxe! I'd like to place an order.", "", "Order:"];
+  Object.entries(cart).forEach(([key, item]) => {
+    const p = PRODUCTS.find((prod) => cartKey(prod) === key) || item.product;
     const lineTotal = parsePrice(p.price) * item.qty;
-    lines.push(`- ${p.name} (${capitalize(p.category)}) x${item.qty} — ₹${lineTotal.toLocaleString("en-IN")}${p.code ? ` [${p.code}]` : ""}`);
+    lines.push(
+      `- ${p.name} (${capitalize(p.category)}) x${item.qty} — ₹${lineTotal.toLocaleString("en-IN")}${p.code ? ` [${p.code}]` : ""}`,
+    );
   });
   lines.push("", `Total: ₹${getCartTotal().toLocaleString("en-IN")}`, "");
-lines.push("Customer Details:");
+  lines.push("Customer Details:");
   lines.push(`Name: ${details.fullName}`);
   lines.push(`Phone: ${details.phone}`);
   lines.push(`Address: ${details.address}`);
@@ -560,20 +575,24 @@ function parsePrice(value) {
 }
 
 function getMaxPrice() {
-  return Math.max(...PRODUCTS.map(p => parsePrice(p.price)));
+  return Math.max(...PRODUCTS.map((p) => parsePrice(p.price)));
 }
 
 function applyFilters(list) {
-  return list.filter(p => {
-    const categoryMatch = activeCategory === "all" || normalizeCategory(p.category) === normalizeCategory(activeCategory);
+  return list.filter((p) => {
+    const categoryMatch =
+      activeCategory === "all" ||
+      normalizeCategory(p.category) === normalizeCategory(activeCategory);
     const stockMatch =
       activeStock.size === 0 ||
       (activeStock.has("in") && p.inStock !== false) ||
       (activeStock.has("out") && p.inStock === false);
     const price = parsePrice(p.price);
- const minMatch = activePriceMin === null || price >= activePriceMin;
+    const minMatch = activePriceMin === null || price >= activePriceMin;
     const maxMatch = activePriceMax === null || price <= activePriceMax;
-    const searchMatch = activeSearchTerm === "" || p.name.toLowerCase().includes(activeSearchTerm);
+    const searchMatch =
+      activeSearchTerm === "" ||
+      p.name.toLowerCase().includes(activeSearchTerm);
     return categoryMatch && stockMatch && minMatch && maxMatch && searchMatch;
   });
 }
@@ -581,12 +600,18 @@ function applyFilters(list) {
 function applySort(list) {
   const sorted = [...list];
   switch (activeSort) {
-    case "old-new": return sorted.reverse();
-    case "price-low-high": return sorted.sort((a, b) => parsePrice(a.price) - parsePrice(b.price));
-    case "price-high-low": return sorted.sort((a, b) => parsePrice(b.price) - parsePrice(a.price));
-    case "name-az": return sorted.sort((a, b) => a.name.localeCompare(b.name));
-    case "name-za": return sorted.sort((a, b) => b.name.localeCompare(a.name));
-    default: return sorted; // "new-old" = original data order
+    case "old-new":
+      return sorted.reverse();
+    case "price-low-high":
+      return sorted.sort((a, b) => parsePrice(a.price) - parsePrice(b.price));
+    case "price-high-low":
+      return sorted.sort((a, b) => parsePrice(b.price) - parsePrice(a.price));
+    case "name-az":
+      return sorted.sort((a, b) => a.name.localeCompare(b.name));
+    case "name-za":
+      return sorted.sort((a, b) => b.name.localeCompare(a.name));
+    default:
+      return sorted; // "new-old" = original data order
   }
 }
 
@@ -605,15 +630,18 @@ function renderProducts() {
   const grid = document.getElementById("productGrid");
   const list = getFilteredProducts();
 
-  grid.innerHTML = list.map((p, i) => `
+  grid.innerHTML = list
+    .map(
+      (p, i) => `
   <article class="product-card${p.inStock === false ? " is-sold-out" : ""} reveal" style="transition-delay:${(i % 6) * 60}ms">
      <div class="product-media">
-${p.image
+${
+  p.image
     ? `<img src="${p.image}" alt="${p.name}" loading="lazy" crossorigin="anonymous"
          onload="window.autoTrimTransparentImage(this)"
          onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'product-media-fallback',innerHTML:(window.ICONS && window.ICONS['${p.icon}']) || ''}))">`
     : `<div class="product-media-fallback">${ICONS[p.icon] || ""}</div>`
-  }
+}
   <button type="button"
     class="wishlist-heart${isWishlisted(p) ? " active" : ""}"
     data-key="${cartKey(p)}"
@@ -622,21 +650,30 @@ ${p.image
     <svg viewBox="0 0 24 24"><path d="M12 20.5s-7-4.35-9.5-9A5.5 5.5 0 0 1 12 6.5a5.5 5.5 0 0 1 9.5 5c-2.5 4.65-9.5 9-9.5 9z"/></svg>
   </button>
 </div>
-      <div class="product-body">
+     <div class="product-body">
         <h3 class="product-name">${p.name}</h3>
-        <span class="product-price">${p.price}</span>
+        <div class="product-price-row">
+          <span class="product-price">${p.price}</span>
+          ${p.originalPrice ? `<span class="product-price-original">${p.originalPrice}</span>` : ""}
+        </div>
         <div class="product-actions">
-${p.inStock === false
-  ? `<span class="btn-add-cart is-disabled" aria-disabled="true">Sold Out</span>`
-  : `<button type="button" class="btn-add-cart" data-key="${cartKey(p)}">
-       <svg class="icon" viewBox="0 0 24 24"><path d="M3 4h2l2.4 12.4a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 2-1.6L21 8H6"/><circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg>
-       Add to Cart
+${
+  p.inStock === false
+    ? `<span class="btn-add-cart is-disabled" aria-disabled="true">Sold Out</span>`
+    : `<button type="button" class="btn-add-cart${isInCart(cartKey(p)) ? " is-added" : ""}" data-key="${cartKey(p)}">
+       ${
+         isInCart(cartKey(p))
+           ? `Added to Cart`
+           : `<svg class="icon" viewBox="0 0 24 24"><path d="M3 4h2l2.4 12.4a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 2-1.6L21 8H6"/><circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg> Add to Cart`
+       }
      </button>`
 }
 </div>
       </div>
     </article>
-  `).join("");
+  `,
+    )
+    .join("");
 
   observeReveals();
 }
@@ -648,7 +685,8 @@ const ICONS_IG = `<svg class="icon" viewBox="0 0 24 24"><path d="M12 2.163c3.204
 /* ---------- STICKY HEADER ---------------------------------------------*/
 function initStickyHeader() {
   const header = document.getElementById("siteHeader");
-  const onScroll = () => header.classList.toggle("scrolled", window.scrollY > 12);
+  const onScroll = () =>
+    header.classList.toggle("scrolled", window.scrollY > 12);
   window.addEventListener("scroll", onScroll, { passive: true });
   onScroll();
 }
@@ -663,7 +701,7 @@ function initMobileNav() {
     btn.setAttribute("aria-expanded", isOpen);
   });
 
-  nav.querySelectorAll(".nav-link").forEach(link => {
+  nav.querySelectorAll(".nav-link").forEach((link) => {
     link.addEventListener("click", () => {
       nav.classList.remove("open");
       btn.setAttribute("aria-expanded", "false");
@@ -675,16 +713,21 @@ function initMobileNav() {
 let revealObserver;
 function observeReveals() {
   if (!revealObserver) {
-    revealObserver = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("is-visible");
-          revealObserver.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
+    revealObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            revealObserver.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -40px 0px" },
+    );
   }
-  document.querySelectorAll(".reveal:not(.is-visible)").forEach(el => revealObserver.observe(el));
+  document
+    .querySelectorAll(".reveal:not(.is-visible)")
+    .forEach((el) => revealObserver.observe(el));
 }
 
 /* ---------- VIEW TOGGLE (grid / list) ---------------------------------*/
@@ -694,15 +737,27 @@ function setView(view) {
   const grid = document.getElementById("productGrid");
   const toggle = document.getElementById("viewToggle");
   grid.classList.toggle("view-list", activeView === "list");
-  toggle.querySelectorAll(".view-btn").forEach(b => b.classList.toggle("active", b.dataset.view === activeView));
-  try { localStorage.setItem("leydiluxe-view", activeView); } catch (e) { /* storage unavailable, ignore */ }
+  toggle
+    .querySelectorAll(".view-btn")
+    .forEach((b) =>
+      b.classList.toggle("active", b.dataset.view === activeView),
+    );
+  try {
+    localStorage.setItem("leydiluxe-view", activeView);
+  } catch (e) {
+    /* storage unavailable, ignore */
+  }
 }
 
 function initViewToggle() {
   const toggle = document.getElementById("viewToggle");
 
   let savedView = "grid";
-  try { savedView = localStorage.getItem("leydiluxe-view") || "grid"; } catch (e) { /* storage unavailable, ignore */ }
+  try {
+    savedView = localStorage.getItem("leydiluxe-view") || "grid";
+  } catch (e) {
+    /* storage unavailable, ignore */
+  }
   setView(savedView);
 
   toggle.addEventListener("click", (e) => {
@@ -715,14 +770,17 @@ function initViewToggle() {
 const STOCK_LABELS = { in: "In stock", out: "Out of stock" };
 
 function activeFilterCount() {
-  return activeStock.size + (activePriceMin !== null || activePriceMax !== null ? 1 : 0);
+  return (
+    activeStock.size +
+    (activePriceMin !== null || activePriceMax !== null ? 1 : 0)
+  );
 }
 
 function updateFilterBadges() {
   const count = activeFilterCount();
   const triggerBadge = document.getElementById("filterTriggerBadge");
   const drawerBadge = document.getElementById("filterCountBadge");
-  [triggerBadge, drawerBadge].forEach(el => {
+  [triggerBadge, drawerBadge].forEach((el) => {
     el.textContent = count;
     el.hidden = count === 0;
   });
@@ -732,18 +790,37 @@ function renderActivePills() {
   const wrap = document.getElementById("filterActivePills");
   const pills = [];
 
-  activeStock.forEach(val => {
-    pills.push({ label: STOCK_LABELS[val], onRemove: () => { activeStock.delete(val); syncDrawerInputs(); commitFilters(); } });
+  activeStock.forEach((val) => {
+    pills.push({
+      label: STOCK_LABELS[val],
+      onRemove: () => {
+        activeStock.delete(val);
+        syncDrawerInputs();
+        commitFilters();
+      },
+    });
   });
 
   if (activePriceMin !== null || activePriceMax !== null) {
     const label = `₹${activePriceMin ?? 0} – ₹${activePriceMax ?? getMaxPrice()}`;
-    pills.push({ label, onRemove: () => { activePriceMin = null; activePriceMax = null; syncDrawerInputs(); commitFilters(); } });
+    pills.push({
+      label,
+      onRemove: () => {
+        activePriceMin = null;
+        activePriceMax = null;
+        syncDrawerInputs();
+        commitFilters();
+      },
+    });
   }
 
-  wrap.innerHTML = pills.map((p, i) => `
+  wrap.innerHTML = pills
+    .map(
+      (p, i) => `
     <span class="filter-pill" data-pill="${i}">${p.label} <button type="button" aria-label="Remove filter">&times;</button></span>
-  `).join("");
+  `,
+    )
+    .join("");
 
   wrap.querySelectorAll(".filter-pill button").forEach((btn, i) => {
     btn.addEventListener("click", () => pills[i].onRemove());
@@ -751,7 +828,7 @@ function renderActivePills() {
 }
 
 function syncDrawerInputs() {
-  document.querySelectorAll('input[name="stock"]').forEach(cb => {
+  document.querySelectorAll('input[name="stock"]').forEach((cb) => {
     cb.checked = activeStock.has(cb.value);
   });
   document.getElementById("priceMin").value = activePriceMin ?? "";
@@ -803,8 +880,10 @@ function initFilterDrawer() {
   closeBtn.addEventListener("click", closeDrawer);
 
   // Collapsible sections
-  drawer.querySelectorAll(".filter-section-toggle").forEach(toggle => {
-    const content = document.getElementById(`section-${toggle.dataset.section}`);
+  drawer.querySelectorAll(".filter-section-toggle").forEach((toggle) => {
+    const content = document.getElementById(
+      `section-${toggle.dataset.section}`,
+    );
     toggle.addEventListener("click", () => {
       toggle.classList.toggle("collapsed");
       content.classList.toggle("collapsed");
@@ -812,18 +891,21 @@ function initFilterDrawer() {
   });
 
   // Availability checkboxes
-  drawer.querySelectorAll('input[name="stock"]').forEach(cb => {
+  drawer.querySelectorAll('input[name="stock"]').forEach((cb) => {
     cb.addEventListener("change", () => {
-      if (cb.checked) activeStock.add(cb.value); else activeStock.delete(cb.value);
+      if (cb.checked) activeStock.add(cb.value);
+      else activeStock.delete(cb.value);
       updateLiveCount();
     });
   });
 
   // Price range
-  [priceMinInput, priceMaxInput].forEach(input => {
+  [priceMinInput, priceMaxInput].forEach((input) => {
     input.addEventListener("input", () => {
-      activePriceMin = priceMinInput.value === "" ? null : Number(priceMinInput.value);
-      activePriceMax = priceMaxInput.value === "" ? null : Number(priceMaxInput.value);
+      activePriceMin =
+        priceMinInput.value === "" ? null : Number(priceMinInput.value);
+      activePriceMax =
+        priceMaxInput.value === "" ? null : Number(priceMaxInput.value);
       updateLiveCount();
     });
   });
@@ -883,7 +965,11 @@ function initWishlist() {
   loadWishlist();
   updateWishlistBadge();
 
-  try { wishlistView = localStorage.getItem("leydiluxe-wishlist-view") || "grid"; } catch (e) { wishlistView = "grid"; }
+  try {
+    wishlistView = localStorage.getItem("leydiluxe-wishlist-view") || "grid";
+  } catch (e) {
+    wishlistView = "grid";
+  }
 
   const btn = document.getElementById("wishlistBtn");
   const overlay = document.getElementById("wishlistOverlay");
@@ -891,7 +977,11 @@ function initWishlist() {
   const closeBtn = document.getElementById("wishlistDrawerClose");
   const itemsWrap = document.getElementById("wishlistItems");
   const viewToggle = document.getElementById("wishlistViewToggle");
-  viewToggle.querySelectorAll(".view-btn").forEach(b => b.classList.toggle("active", b.dataset.view === wishlistView));
+  viewToggle
+    .querySelectorAll(".view-btn")
+    .forEach((b) =>
+      b.classList.toggle("active", b.dataset.view === wishlistView),
+    );
   viewToggle.addEventListener("click", (e) => {
     const vBtn = e.target.closest(".view-btn");
     if (!vBtn) return;
@@ -916,16 +1006,37 @@ function initWishlist() {
   overlay.addEventListener("click", closeWishlist);
   closeBtn.addEventListener("click", closeWishlist);
 
+  const clearBtn = document.getElementById("wishlistClearBtn");
+  const clearConfirm = document.getElementById("wishlistClearConfirm");
+  const clearCancel = document.getElementById("wishlistClearCancel");
+  const clearConfirmBtn = document.getElementById("wishlistClearConfirmBtn");
+
+  clearBtn.addEventListener("click", () => {
+    if (getWishlistCount() === 0) return;
+    clearConfirm.hidden = false;
+  });
+  clearCancel.addEventListener("click", () => {
+    clearConfirm.hidden = true;
+  });
+  clearConfirmBtn.addEventListener("click", () => {
+    clearWishlist();
+    clearConfirm.hidden = true;
+  });
+
   // Heart / Add to Cart clicks inside the wishlist drawer (delegated, list re-renders)
-itemsWrap.addEventListener("click", (e) => {
+  itemsWrap.addEventListener("click", (e) => {
     const heartBtn = e.target.closest(".wishlist-heart");
     const cartBtnEl = e.target.closest(".btn-add-cart");
     if (heartBtn) {
       const product = wishlist[heartBtn.dataset.key];
       if (product) toggleWishlist(product);
-    } else if (cartBtnEl && !cartBtnEl.classList.contains("is-disabled")) {
+    } else if (
+      cartBtnEl &&
+      !cartBtnEl.classList.contains("is-disabled") &&
+      !cartBtnEl.classList.contains("is-added")
+    ) {
       const key = cartBtnEl.dataset.key;
-      const product = wishlist[key] || PRODUCTS.find(p => cartKey(p) === key);
+      const product = wishlist[key] || PRODUCTS.find((p) => cartKey(p) === key);
       if (product) addToCart(product);
     }
   });
@@ -935,7 +1046,7 @@ itemsWrap.addEventListener("click", (e) => {
     const heartBtn = e.target.closest(".wishlist-heart");
     if (!heartBtn) return;
     const key = heartBtn.dataset.key;
-    const product = PRODUCTS.find(p => cartKey(p) === key);
+    const product = PRODUCTS.find((p) => cartKey(p) === key);
     if (product) toggleWishlist(product);
   });
 }
@@ -972,26 +1083,31 @@ function initCart() {
     document.body.style.overflow = "";
   }
 
- function renderCheckoutSummary() {
+  function renderCheckoutSummary() {
     document.getElementById("checkoutSummary").textContent =
       `${getCartCount()} item(s) — Total: ₹${getCartTotal().toLocaleString("en-IN")}`;
 
     const details = document.getElementById("checkoutSummaryDetails");
-    details.innerHTML = Object.values(cart).map(item => {
-      const lineTotal = parsePrice(item.product.price) * item.qty;
-      return `
+    details.innerHTML = Object.entries(cart)
+      .map(([key, item]) => {
+        const p =
+          PRODUCTS.find((prod) => cartKey(prod) === key) || item.product;
+        const lineTotal = parsePrice(p.price) * item.qty;
+        return `
         <div class="checkout-summary-line">
-          <span>${item.product.name} × ${item.qty}</span>
+          <span>${p.name} × ${item.qty}</span>
           <span>₹${lineTotal.toLocaleString("en-IN")}</span>
         </div>
       `;
-    }).join("");
+      })
+      .join("");
   }
 
   function openCheckout() {
     if (getCartCount() === 0) return;
     renderCheckoutSummary();
-    document.getElementById("checkoutTotal").textContent = `₹${getCartTotal().toLocaleString("en-IN")}`;
+    document.getElementById("checkoutTotal").textContent =
+      `₹${getCartTotal().toLocaleString("en-IN")}`;
     closeCart();
     checkoutOverlay.classList.add("open");
     checkoutDrawer.classList.add("open");
@@ -1005,7 +1121,7 @@ function initCart() {
     document.body.style.overflow = "";
   }
 
-cartBtn.addEventListener("click", openCart);
+  cartBtn.addEventListener("click", openCart);
   cartOverlay.addEventListener("click", closeCart);
   cartClose.addEventListener("click", closeCart);
   continueBtn.addEventListener("click", closeCart);
@@ -1020,9 +1136,12 @@ cartBtn.addEventListener("click", openCart);
 
   checkoutOverlay.addEventListener("click", closeCheckout);
   checkoutClose.addEventListener("click", closeCheckout);
-  backToCartBtn.addEventListener("click", () => { closeCheckout(); openCart(); });
+  backToCartBtn.addEventListener("click", () => {
+    closeCheckout();
+    openCart();
+  });
 
-// Remove controls inside the cart list (event delegation, since list re-renders)
+  // Remove controls inside the cart list (event delegation, since list re-renders)
   cartItemsWrap.addEventListener("click", (e) => {
     const line = e.target.closest(".cart-line");
     if (!line) return;
@@ -1033,13 +1152,18 @@ cartBtn.addEventListener("click", openCart);
   // Add-to-cart buttons on product cards (delegated, since the grid re-renders on filter/sort)
   document.getElementById("productGrid").addEventListener("click", (e) => {
     const btn = e.target.closest(".btn-add-cart");
-    if (!btn || btn.classList.contains("is-disabled")) return;
+    if (
+      !btn ||
+      btn.classList.contains("is-disabled") ||
+      btn.classList.contains("is-added")
+    )
+      return;
     const key = btn.dataset.key;
-    const product = PRODUCTS.find(p => cartKey(p) === key);
+    const product = PRODUCTS.find((p) => cartKey(p) === key);
     if (product) addToCart(product);
   });
 
-checkoutForm.addEventListener("submit", (e) => {
+  checkoutForm.addEventListener("submit", (e) => {
     e.preventDefault();
     const raw = Object.fromEntries(new FormData(checkoutForm).entries());
     const data = {
@@ -1049,7 +1173,7 @@ checkoutForm.addEventListener("submit", (e) => {
       city: raw.city,
       state: raw.state,
       postal: raw.postal,
-      country: raw.country
+      country: raw.country,
     };
     const link = buildOrderWhatsappMessage(data);
     window.open(link, "_blank", "noopener");
@@ -1064,7 +1188,7 @@ checkoutForm.addEventListener("submit", (e) => {
 /* ---------- STATIC CONTACT / FOOTER LINKS ---------------------------------*/
 function initStaticContactLinks() {
   const generalMessage = encodeURIComponent(
-    "Hi Leydi Luxe! I'd love to know more about your collection."
+    "Hi Leydi Luxe! I'd love to know more about your collection.",
   );
   const waLink = `https://wa.me/${CONFIG.whatsappNumber}?text=${generalMessage}`;
   const igLink = buildInstagramLink();
@@ -1073,23 +1197,71 @@ function initStaticContactLinks() {
   document.getElementById("contactInstagram").href = igLink;
   document.getElementById("footerWhatsapp").href = waLink;
 }
+async function loadProductsFromSupabase() {
+  const { data, error } = await window.supabaseClient
+    .from("products")
+    .select("*")
+    .eq("is_active", true)
+    .order("created_at", { ascending: false });
 
+  if (error) {
+    console.error("Failed to load products:", error);
+    throw error;
+  }
+
+  PRODUCTS = data.map((product) => {
+    let image = product.image_url || "";
+
+    if (product.image_path) {
+      const { data: imageData } = window.supabaseClient.storage
+        .from("product-images")
+        .getPublicUrl(product.image_path);
+
+      image = imageData.publicUrl;
+    }
+
+    return {
+      id: product.id,
+      name: product.name,
+      category: product.category,
+      code: product.code,
+      icon: product.category,
+      image,
+      loading: "lazy",
+      desc: product.description || "",
+      price: `₹${Number(product.price).toLocaleString("en-IN")}`,
+      originalPrice: product.original_price
+        ? `₹${Number(product.original_price).toLocaleString("en-IN")}`
+        : "",
+      inStock: product.stock_quantity > 0,
+    };
+  });
+
+  console.log("Products loaded from Supabase:", PRODUCTS.length);
+}
 /* ---------- INIT --------------------------------------------------------*/
-document.addEventListener("DOMContentLoaded", () => {
-  loadWishlist();
-  renderCategories();
-  renderFilters();
-  renderProducts();
-  initStickyHeader();
-  initMobileNav();
-  initStaticContactLinks();
-  initViewToggle();
-  initFilterDrawer();
-  initSearch();
-  initCart();
-  initWishlist();
-  updateFilterBadges();
-  updateLiveCount();
-  observeReveals();
-  document.getElementById("year").textContent = new Date().getFullYear();
+document.addEventListener("DOMContentLoaded", async () => {
+  try {
+    await loadProductsFromSupabase();
+
+    loadWishlist();
+    renderCategories();
+    renderFilters();
+    renderProducts();
+    initStickyHeader();
+    initMobileNav();
+    initStaticContactLinks();
+    initViewToggle();
+    initFilterDrawer();
+    initSearch();
+    initCart();
+    initWishlist();
+    updateFilterBadges();
+    updateLiveCount();
+    observeReveals();
+
+    document.getElementById("year").textContent = new Date().getFullYear();
+  } catch (error) {
+    console.error("Website initialization failed:", error);
+  }
 });

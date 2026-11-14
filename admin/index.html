@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Leydi Luxe | Admin</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main class="admin-container">
+      <section class="login-card" id="loginSection">
+        <div class="brand">LEYDI LUXE</div>
+        <p class="subtitle">ADMINISTRATION</p>
+
+        <h1>Welcome back</h1>
+        <p class="description">Sign in to manage your store.</p>
+
+        <form id="loginForm">
+          <label for="email">Email address</label>
+          <input
+            type="email"
+            id="email"
+            placeholder="Enter your email"
+            required
+          />
+
+          <label for="password">Password</label>
+          <input
+            type="password"
+            id="password"
+            placeholder="Enter your password"
+            required
+          />
+
+          <button type="submit" id="loginButton">Sign In</button>
+
+          <p id="loginMessage" class="message"></p>
+        </form>
+      </section>
+
+      <section class="dashboard" id="dashboardSection" hidden>
+        <div class="brand">LEYDI LUXE</div>
+        <p class="subtitle">ADMINISTRATION</p>
+
+        <h1>Dashboard</h1>
+        <p class="description">You are successfully signed in.</p>
+
+        <p id="adminRole"></p>
+
+        <button type="button" id="logoutButton">Sign Out</button>
+      </section>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../supabase-config.js"></script>
+    <script src="admin.js"></script>
+  </body>
+</html>
