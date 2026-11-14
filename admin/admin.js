@@ -8,6 +8,7 @@
   const loginButton = document.getElementById("loginButton");
   const logoutButton = document.getElementById("logoutButton");
   const adminRole = document.getElementById("adminRole");
+  const forgotPasswordLink = document.getElementById("forgotPasswordLink");
 
   async function checkAdminAccess(user) {
     const { data, error } = await client
@@ -25,7 +26,31 @@
     dashboardSection.hidden = false;
     adminRole.textContent = "Account role: " + data.role;
   }
+  forgotPasswordLink.addEventListener("click", async (event) => {
+    event.preventDefault();
 
+    const email = document.getElementById("email").value.trim();
+
+    if (!email) {
+      loginMessage.textContent = "Please enter your email address first.";
+      return;
+    }
+
+    loginMessage.textContent = "Sending recovery email...";
+
+    try {
+      const { error } = await client.auth.resetPasswordForEmail(email, {
+        redirectTo: "https://leydiluxe.netlify.app/admin/reset-password.html",
+      });
+
+      if (error) throw error;
+
+      loginMessage.textContent =
+        "Password recovery email sent. Check your inbox.";
+    } catch (error) {
+      loginMessage.textContent = error.message;
+    }
+  });
   function showLogin() {
     loginSection.hidden = false;
     dashboardSection.hidden = true;

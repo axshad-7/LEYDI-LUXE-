@@ -128,3 +128,15 @@ button:disabled {
     padding: 35px 24px;
   }
 }
+#forgotPasswordLink {
+  display: block;
+  margin-top: 18px;
+  text-align: center;
+  color: #887044;
+  font-size: 12px;
+  text-decoration: none;
+}
+
+#forgotPasswordLink:hover {
+  text-decoration: underline;
+}
