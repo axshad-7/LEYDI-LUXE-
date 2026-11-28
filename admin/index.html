@@ -8,6 +8,7 @@
   </head>
   <body>
     <main class="admin-container">
+      <!-- LOGIN SECTION -->
       <section class="login-card" id="loginSection">
         <div class="brand">LEYDI LUXE</div>
         <p class="subtitle">ADMINISTRATION</p>
@@ -40,16 +41,170 @@
         </form>
       </section>
 
+      <!-- ADMIN DASHBOARD -->
       <section class="dashboard" id="dashboardSection" hidden>
-        <div class="brand">LEYDI LUXE</div>
-        <p class="subtitle">ADMINISTRATION</p>
+        <header class="dashboard-header">
+          <div>
+            <div class="brand">LEYDI LUXE</div>
+            <p class="subtitle">ADMINISTRATION</p>
+          </div>
+
+          <button type="button" id="logoutButton">Sign Out</button>
+        </header>
 
         <h1>Dashboard</h1>
-        <p class="description">You are successfully signed in.</p>
+        <p class="description">Manage your Leydi Luxe store.</p>
 
         <p id="adminRole"></p>
 
-        <button type="button" id="logoutButton">Sign Out</button>
+        <!-- PRODUCT MANAGEMENT -->
+        <section class="product-management">
+          <div class="section-heading">
+            <div>
+              <h2>Products</h2>
+              <p>Manage your store inventory.</p>
+            </div>
+
+            <button type="button" id="addProductButton">+ Add Product</button>
+          </div>
+
+          <div id="productMessage" class="message"></div>
+
+          <div class="product-toolbar">
+            <div class="product-view-toggle">
+              <button
+                type="button"
+                class="view-toggle-btn"
+                id="listViewButton"
+                aria-label="List view"
+                aria-pressed="true"
+                title="List view"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                  />
+                </svg>
+              </button>
+
+              <button
+                type="button"
+                class="view-toggle-btn"
+                id="gridViewButton"
+                aria-label="Grid view"
+                aria-pressed="false"
+                title="Grid view"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect
+                    x="3"
+                    y="3"
+                    width="8"
+                    height="8"
+                    rx="1"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  />
+                  <rect
+                    x="13"
+                    y="3"
+                    width="8"
+                    height="8"
+                    rx="1"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  />
+                  <rect
+                    x="3"
+                    y="13"
+                    width="8"
+                    height="8"
+                    rx="1"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  />
+                  <rect
+                    x="13"
+                    y="13"
+                    width="8"
+                    height="8"
+                    rx="1"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  />
+                </svg>
+              </button>
+            </div>
+
+            <div class="category-filter" id="categoryFilter">
+              <button
+                type="button"
+                class="category-filter-button active"
+                data-category="All Pieces"
+              >
+                All Pieces
+              </button>
+
+              <button
+                type="button"
+                class="category-filter-button"
+                data-category="Neckpiece"
+              >
+                Neckpiece
+              </button>
+
+              <button
+                type="button"
+                class="category-filter-button"
+                data-category="Ring"
+              >
+                Ring
+              </button>
+
+              <button
+                type="button"
+                class="category-filter-button"
+                data-category="Earrings"
+              >
+                Earrings
+              </button>
+
+              <button
+                type="button"
+                class="category-filter-button"
+                data-category="Anklets"
+              >
+                Anklets
+              </button>
+
+              <button
+                type="button"
+                class="category-filter-button"
+                data-category="Bangles"
+              >
+                Bangles
+              </button>
+
+              <button
+                type="button"
+                class="category-filter-button"
+                data-category="Bracelets"
+              >
+                Bracelets
+              </button>
+            </div>
+          </div>
+
+          <div id="productList"><p>Loading products...</p></div>
+        </section>
       </section>
     </main>
 

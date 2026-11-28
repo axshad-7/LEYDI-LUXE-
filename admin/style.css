@@ -140,3 +140,1635 @@ button:disabled {
 #forgotPasswordLink:hover {
   text-decoration: underline;
 }
+
+/* =====================================================
+   LEYDI LUXE ADMIN DASHBOARD
+===================================================== */
+
+/* Give the dashboard more space while keeping login compact */
+
+.admin-container {
+  width: 100%;
+  max-width: 1440px;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 430px;
+  margin: 0 auto;
+}
+
+.dashboard {
+  width: 100%;
+  padding: 36px;
+}
+
+body:has(.dashboard:not([hidden])) {
+  align-items: flex-start;
+}
+
+/* =====================================================
+   PRODUCT MANAGEMENT
+===================================================== */
+
+.product-management {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  margin-top: 40px;
+}
+
+.section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 26px;
+}
+
+.section-heading h2 {
+  margin: 0 0 6px;
+  font-family: Georgia, serif;
+  font-size: 25px;
+  font-weight: 400;
+  color: #493b2e;
+}
+
+.section-heading p {
+  margin: 0;
+  color: #918679;
+  font-size: 13px;
+}
+
+/* Product grid */
+
+#productList {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 22px;
+  width: 100%;
+  margin-top: 24px;
+}
+
+/* Product card */
+
+.admin-product-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid #e9e2d7;
+  border-radius: 12px;
+  box-shadow: 0 4px 16px rgba(65, 48, 30, 0.04);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.admin-product-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 25px rgba(65, 48, 30, 0.09);
+}
+
+/* Product image */
+
+.admin-product-image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  height: auto;
+  object-fit: cover;
+  padding: 0;
+  background: #f5f1eb;
+}
+
+.product-no-image {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  height: auto;
+  background: #f5f1eb;
+  color: #9b8d7b;
+  font-size: 13px;
+}
+
+/* Product information */
+
+.admin-product-details {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 18px;
+}
+
+.admin-product-details h3 {
+  margin: 0 0 13px;
+  color: #493b2e;
+  font-family: Georgia, serif;
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.admin-product-details p {
+  margin: 6px 0;
+  color: #81776b;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* Product action buttons */
+
+.admin-product-details button {
+  width: 100%;
+  margin-top: 12px;
+  padding: 11px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  letter-spacing: 0.5px;
+}
+
+/* Tablet */
+
+@media (max-width: 1100px) {
+  #productList {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+  }
+}
+
+@media (max-width: 850px) {
+  .dashboard {
+    padding: 28px 22px;
+  }
+
+  #productList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+
+/* Mobile */
+
+@media (max-width: 520px) {
+  body {
+    padding: 12px;
+  }
+
+  .dashboard {
+    padding: 24px 15px;
+  }
+
+  #productList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .admin-product-details {
+    padding: 12px;
+  }
+
+  .admin-product-details h3 {
+    font-size: 15px;
+  }
+
+  .admin-product-details p {
+    font-size: 12px;
+  }
+
+  .section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+/* Very narrow phones */
+
+/* ==================================================
+   PRODUCT CARDS
+   Match Leydi Luxe storefront card dimensions
+================================================== */
+
+#productList {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1rem;
+  align-items: stretch;
+}
+
+.admin-product-card {
+  background: #ffffff;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid rgba(36, 31, 26, 0.12);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.admin-product-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 18px 40px rgba(36, 31, 26, 0.14);
+}
+
+/* Product image */
+.admin-product-card > .admin-product-image {
+  display: block;
+  width: 100%;
+  height: 250px;
+  max-width: none;
+  max-height: none;
+  aspect-ratio: 1 / 1.05;
+  object-fit: contain;
+  object-position: center;
+  padding: 6px;
+  background: #f1e6d8;
+  border-radius: 0;
+}
+
+/* Missing image placeholder */
+.admin-product-card > .product-no-image {
+  width: 100%;
+  height: 250px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f1e6d8;
+  color: #766a5c;
+  border-radius: 0;
+}
+
+/* Product information */
+.admin-product-details {
+  padding: 0.8rem 1.1rem 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.25rem;
+  flex: 1;
+}
+
+.admin-product-details h3 {
+  width: 100%;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.admin-product-details .product-price {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+/* Responsive card layout */
+@media (max-width: 767px) {
+  #productList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.7rem;
+  }
+
+  .admin-product-card > .admin-product-image,
+  .admin-product-card > .product-no-image {
+    height: 180px;
+  }
+
+  .admin-product-details {
+    padding: 0.7rem 0.5rem;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  #productList {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+/* =========================================
+   UNIFORM PRODUCT IMAGE DISPLAY
+========================================= */
+
+.admin-product-card > .admin-product-image,
+.admin-product-card > .product-no-image {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  height: 250px;
+  box-sizing: border-box;
+
+  background: #f1e6d8;
+  border-radius: 0;
+  overflow: hidden;
+}
+
+/* Actual product images */
+.admin-product-card > .admin-product-image {
+  display: block;
+  object-fit: contain;
+  object-position: center;
+
+  padding: 14px;
+
+  max-width: none;
+  max-height: none;
+}
+
+/* Missing image placeholder */
+.admin-product-card > .product-no-image {
+  color: #766a5c;
+}
+
+/* Keep product details aligned */
+.admin-product-details {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+/* Mobile image dimensions */
+@media (max-width: 767px) {
+  .admin-product-card > .admin-product-image,
+  .admin-product-card > .product-no-image {
+    height: 180px;
+  }
+
+  .admin-product-card > .admin-product-image {
+    padding: 10px;
+  }
+}
+
+/* =====================================================
+   ADMIN PRODUCT CARDS
+   Matching the Leydi Luxe storefront design
+===================================================== */
+
+#productList {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1rem;
+  align-items: stretch;
+}
+
+/* Product card */
+#productList .product-card {
+  background: #ffffff;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid rgba(36, 31, 26, 0.12);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  transition:
+    transform 0.3s cubic-bezier(0.22, 0.61, 0.36, 1),
+    box-shadow 0.3s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+#productList .product-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 18px 40px rgba(36, 31, 26, 0.14);
+}
+
+/* Image container, same proportions as storefront */
+#productList .admin-product-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1.05;
+  height: auto;
+  background: #f1e6d8;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0.4rem 0.4rem 0;
+  border-radius: 0;
+}
+
+#productList .admin-product-media::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 22px;
+  background: linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0) 0%,
+    #faf6ee 100%
+  );
+  pointer-events: none;
+}
+
+/* Product image */
+#productList .admin-product-media img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 0;
+  transform: scale(1.38);
+  transform-origin: center;
+  transition: transform 0.5s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+#productList .product-card:hover .admin-product-media img {
+  transform: scale(1.42);
+}
+
+/* Image unavailable placeholder */
+#productList .admin-product-media .product-no-image {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #766a5c;
+  font-size: 0.85rem;
+  background: #f1e6d8;
+}
+
+#productList .admin-product-media [hidden] {
+  display: none !important;
+}
+
+/* Product information */
+#productList .admin-product-body {
+  padding: 0 1.1rem 0.8rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.25rem;
+  background: #faf6ee;
+  flex: 1;
+}
+
+#productList .admin-product-body .product-name {
+  font-family: "Jost", Arial, sans-serif;
+  font-size: 0.91rem;
+  font-weight: 500;
+  line-height: 1.5;
+  color: #3d2410;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: calc(1.35em * 2);
+  width: 100%;
+  text-align: center;
+}
+
+#productList .admin-product-body > p {
+  font-size: 0.82rem;
+  color: #766a5c;
+  margin: 0;
+}
+
+#productList .admin-product-body .product-price {
+  font-family: "Montserrat", Arial, sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #3d2410;
+}
+
+/* Keep admin status and buttons */
+#productList .product-status {
+  margin-top: 0.3rem;
+}
+
+#productList .product-card-actions {
+  display: flex;
+  width: 100%;
+  gap: 0.6rem;
+  margin-top: auto;
+  padding-top: 0.8rem;
+}
+
+#productList .product-card-actions button {
+  flex: 1;
+}
+
+/* Responsive layout */
+@media (max-width: 767px) {
+  #productList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.7rem;
+  }
+
+  #productList .admin-product-body {
+    padding: 0 0.6rem 0.8rem;
+  }
+
+  #productList .admin-product-media {
+    padding: 0.3rem 0.3rem 0;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  #productList {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* =====================================================
+   LEYDI LUXE ADMIN
+   RESPONSIVE PRODUCT SECTION
+   Desktop design remains unchanged
+===================================================== */
+
+/* Prevent product section overflow on all devices */
+.product-management {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+#productList {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  align-items: stretch;
+}
+
+#productList *,
+#productList *::before,
+#productList *::after {
+  box-sizing: border-box;
+}
+
+#productList .product-card {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+#productList .admin-product-media {
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 1 / 1.05;
+  height: auto;
+  overflow: hidden;
+}
+
+#productList .admin-product-media img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+#productList .admin-product-body {
+  width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+#productList .product-name {
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+
+#productList .product-price {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+#productList .product-card-actions {
+  width: 100%;
+  min-width: 0;
+}
+
+#productList .product-card-actions button {
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* TABLET: 768px to 1023px */
+@media (min-width: 768px) and (max-width: 1023px) {
+  #productList {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.9rem;
+  }
+
+  #productList .admin-product-body {
+    padding: 0.2rem 0.7rem 0.8rem;
+    gap: 0.3rem;
+  }
+
+  #productList .product-name {
+    font-size: 0.88rem;
+    min-height: 2.7em;
+  }
+
+  #productList .product-card-actions {
+    gap: 0.4rem;
+  }
+
+  #productList .product-card-actions button {
+    padding: 0.55rem 0.35rem;
+    font-size: 0.78rem;
+  }
+}
+
+/* MOBILE: up to 767px */
+@media (max-width: 767px) {
+  .dashboard {
+    width: 100%;
+    max-width: 100%;
+    padding: 18px 12px;
+    overflow-x: hidden;
+  }
+
+  .product-management {
+    padding: 0;
+  }
+
+  #productList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  #productList .product-card {
+    width: 100%;
+    min-width: 0;
+    border-radius: 12px;
+  }
+
+  #productList .admin-product-media {
+    width: 100%;
+    aspect-ratio: 1 / 1.05;
+    padding: 0.25rem;
+  }
+
+  #productList .admin-product-media img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+  }
+
+  #productList .admin-product-body {
+    padding: 0.3rem 0.55rem 0.7rem;
+    gap: 0.25rem;
+    text-align: center;
+  }
+
+  #productList .product-name {
+    font-size: 0.85rem;
+    line-height: 1.4;
+    min-height: 2.8em;
+    -webkit-line-clamp: 2;
+  }
+
+  #productList .admin-product-body > p {
+    font-size: 0.75rem;
+    line-height: 1.4;
+  }
+
+  #productList .product-price {
+    font-size: 0.9rem;
+  }
+
+  #productList .product-status {
+    font-size: 0.7rem;
+  }
+
+  #productList .product-card-actions {
+    flex-direction: column;
+    gap: 0.4rem;
+    padding-top: 0.6rem;
+    margin-top: auto;
+  }
+
+  #productList .product-card-actions button {
+    width: 100%;
+    padding: 0.55rem 0.4rem;
+    font-size: 0.78rem;
+  }
+}
+
+/* SMALL MOBILE: up to 380px */
+@media (max-width: 380px) {
+  .dashboard {
+    padding: 16px 10px;
+  }
+
+  #productList {
+    gap: 0.55rem;
+  }
+
+  #productList .admin-product-body {
+    padding: 0.3rem 0.4rem 0.6rem;
+  }
+
+  #productList .product-name {
+    font-size: 0.8rem;
+  }
+
+  #productList .admin-product-body > p {
+    font-size: 0.7rem;
+  }
+
+  #productList .product-price {
+    font-size: 0.85rem;
+  }
+}
+
+/* VERY NARROW SCREENS: up to 320px */
+@media (max-width: 320px) {
+  #productList {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #productList .admin-product-media {
+    aspect-ratio: 1 / 1;
+  }
+
+  #productList .product-name {
+    font-size: 0.9rem;
+  }
+
+  #productList .product-card-actions {
+    flex-direction: row;
+  }
+}
+
+/* =========================================
+   PRODUCT GRID RESPONSIVE LAYOUT
+========================================= */
+
+/* Desktop */
+#productList {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 22px;
+  margin-top: 24px;
+  align-items: stretch;
+}
+
+/* Tablet */
+@media (max-width: 1100px) {
+  #productList {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 767px) {
+  #productList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+  }
+}
+
+/* Very small mobile */
+
+/* =========================================
+   PRODUCT VIEW TOGGLE
+========================================= */
+
+.product-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  width: 100%;
+  margin-top: 16px;
+  margin-bottom: 12px;
+}
+
+.product-view-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  background: #f1e6d8;
+  border: 1px solid rgba(36, 31, 26, 0.12);
+  border-radius: 8px;
+}
+
+.view-toggle-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 34px;
+  padding: 7px;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: #766a5c;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+.view-toggle-btn svg {
+  width: 20px;
+  height: 20px;
+}
+
+.view-toggle-btn.active {
+  background: #ffffff;
+  color: #3d2410;
+  box-shadow: 0 1px 4px rgba(36, 31, 26, 0.12);
+}
+
+.view-toggle-btn:hover {
+  color: #3d2410;
+}
+
+.view-toggle-btn:focus-visible {
+  outline: 2px solid #b08d57;
+  outline-offset: 2px;
+}
+
+@media (max-width: 767px) {
+  .product-toolbar {
+    margin-top: 12px;
+    margin-bottom: 10px;
+  }
+}
+
+/* =========================================
+   ADMIN PRODUCT VIEW SWITCHING
+========================================= */
+
+/* LIST VIEW: one card per row on all devices */
+#productList.view-list {
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 16px;
+}
+
+#productList.view-list .admin-product-card {
+  width: 100%;
+  max-width: 100%;
+}
+
+/* GRID VIEW: desktop */
+#productList.view-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 22px;
+}
+
+/* GRID VIEW: tablet */
+@media (max-width: 1100px) {
+  #productList.view-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 18px;
+  }
+}
+
+/* GRID VIEW: mobile */
+@media (max-width: 767px) {
+  #productList.view-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px;
+  }
+}
+
+/* GRID VIEW: very small mobile */
+
+/* =========================================
+   ADMIN VIEW TOGGLE: FINAL LAYOUT RULES
+========================================= */
+
+/* LIST VIEW */
+#productList.view-list {
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 16px !important;
+}
+
+/* GRID VIEW: DESKTOP */
+#productList.view-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 22px !important;
+}
+
+/* GRID VIEW: TABLET */
+@media (max-width: 1100px) {
+  #productList.view-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 18px !important;
+  }
+}
+
+/* GRID VIEW: MOBILE */
+@media (max-width: 767px) {
+  #productList.view-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+  }
+}
+
+/* GRID VIEW: VERY SMALL SCREENS */
+
+/* FINAL RESPONSIVE GRID FIX */
+@media (min-width: 768px) and (max-width: 1100px) {
+  #productList.view-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (max-width: 767px) {
+  #productList.view-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+/* FINAL ADMIN GRID RESPONSIVE FIX */
+
+#productList.view-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 22px !important;
+}
+
+@media (max-width: 1100px) {
+  #productList.view-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 18px !important;
+  }
+}
+
+@media (max-width: 767px) {
+  #productList.view-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+  }
+}
+@media (max-width: 360px) {
+  #productList.view-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+}
+
+/* FINAL COMPACT PRODUCT ACTION SPACING */
+
+#productList .admin-product-footer {
+  gap: 4px !important;
+  margin-top: 0 !important;
+}
+
+#productList .admin-product-info {
+  margin-bottom: 4px !important;
+}
+
+#productList .product-card-actions {
+  display: flex !important;
+  flex-direction: row !important;
+  gap: 4px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+#productList .product-card-actions button {
+  flex: 1;
+  min-width: 0;
+  margin: 0 !important;
+  padding: 8px 5px;
+}
+/* MINOR PRODUCT CARD SPACING ADJUSTMENTS */
+
+/* Bring product name and details closer */
+#productList .admin-product-heading {
+  margin-bottom: 3px;
+}
+
+#productList .admin-product-info {
+  gap: 2px;
+}
+
+/* Add a little breathing room before the action buttons */
+#productList .product-card-actions {
+  margin-top: 4px !important;
+  padding-top: 0 !important;
+  gap: 4px !important;
+}
+
+/* Keep Edit and Delete buttons close */
+#productList .product-card-actions button {
+  margin: 0 !important;
+}
+/* PRODUCT CARD ACTION AND STATUS COLORS */
+
+/* Edit button: professional blue */
+#productList .product-card-actions .edit-product-button {
+  background: #3569a8;
+  color: #ffffff;
+}
+
+/* Delete button: clear red */
+#productList .product-card-actions .delete-product-button {
+  background: #c44747;
+  color: #ffffff;
+}
+
+/* Active status: green */
+#productList .product-status.active {
+  color: #27834a;
+}
+
+/* Inactive status: red */
+#productList .product-status.inactive {
+  color: #c44747;
+}
+
+/* =====================================================
+   LEYDI LUXE ADMIN
+   PREMIUM DASHBOARD HEADER REDESIGN
+===================================================== */
+
+/* Brand header */
+.dashboard-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid #eee8de;
+}
+
+.dashboard-header > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.dashboard-header .brand {
+  text-align: left;
+  font-size: 24px;
+  letter-spacing: 5px;
+  line-height: 1.2;
+}
+
+.dashboard-header .subtitle {
+  text-align: left;
+  margin-top: 7px;
+  font-size: 9px;
+  letter-spacing: 3.5px;
+}
+
+/* Compact Sign Out button */
+#logoutButton {
+  width: auto;
+  min-width: 100px;
+  padding: 10px 17px;
+  margin: 0;
+  background: #a68a59;
+  color: #ffffff;
+  border-radius: 5px;
+  font-size: 11px;
+  letter-spacing: 0.8px;
+}
+
+/* Main Dashboard heading */
+.dashboard > h1 {
+  text-align: left;
+  margin-top: 30px;
+  font-size: 34px;
+  line-height: 1.2;
+  color: #493b2e;
+}
+
+.dashboard > .description {
+  text-align: left;
+  margin: 8px 0 0;
+  color: #918679;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* Account role badge */
+#adminRole {
+  display: table;
+  width: fit-content;
+  margin: 17px 0 0;
+  padding: 7px 13px;
+  border: 1px solid #e9dfce;
+  border-radius: 5px;
+  background: #f8f4ec;
+  color: #887044;
+  font-size: 11px;
+  letter-spacing: 0.4px;
+}
+
+/* Products section */
+.product-management {
+  margin-top: 36px;
+  padding-top: 25px;
+  border-top: 1px solid #eee8de;
+}
+
+.section-heading {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 22px;
+}
+
+.section-heading h2 {
+  margin-bottom: 6px;
+  font-size: 26px;
+  color: #493b2e;
+}
+
+.section-heading p {
+  font-size: 13px;
+  color: #918679;
+  line-height: 1.5;
+}
+
+/* Add Product button */
+#addProductButton {
+  width: auto;
+  flex-shrink: 0;
+  margin: 0;
+  padding: 12px 20px;
+  background: #a68a59;
+  color: #ffffff;
+  border-radius: 5px;
+  font-size: 12px;
+  letter-spacing: 0.5px;
+}
+
+/* Tablet */
+@media (max-width: 850px) {
+  .dashboard-header {
+    padding-bottom: 20px;
+  }
+
+  .dashboard > h1 {
+    font-size: 31px;
+  }
+
+  .product-management {
+    margin-top: 30px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 520px) {
+  .dashboard-header {
+    gap: 12px;
+    padding-bottom: 18px;
+  }
+
+  .dashboard-header .brand {
+    font-size: 20px;
+    letter-spacing: 4px;
+  }
+
+  .dashboard-header .subtitle {
+    font-size: 8px;
+    letter-spacing: 3px;
+  }
+
+  #logoutButton {
+    min-width: auto;
+    padding: 9px 12px;
+    font-size: 10px;
+  }
+
+  .dashboard > h1 {
+    margin-top: 25px;
+    font-size: 29px;
+  }
+
+  .dashboard > .description {
+    font-size: 12px;
+  }
+
+  #adminRole {
+    margin-top: 14px;
+  }
+
+  .product-management {
+    margin-top: 27px;
+    padding-top: 20px;
+  }
+
+  .section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .section-heading h2 {
+    font-size: 24px;
+  }
+
+  #addProductButton {
+    width: 100%;
+    padding: 12px;
+  }
+}
+
+/* =====================================================
+   LEYDI LUXE ADMIN
+   PREMIUM ADD / EDIT PRODUCT FORM
+===================================================== */
+
+#productFormContainer {
+  width: 100%;
+  max-width: 850px;
+  margin: 24px auto 30px;
+  padding: 30px;
+  background: #fffdfa;
+  border: 1px solid #e9e2d7;
+  border-radius: 12px;
+  box-shadow: 0 8px 28px rgba(65, 48, 30, 0.06);
+}
+
+/* Form heading */
+#productForm .product-form-title,
+#productForm h2 {
+  margin: 0 0 25px;
+  color: #493b2e;
+  font-family: Georgia, serif;
+  font-size: 25px;
+  font-weight: 400;
+  line-height: 1.3;
+  text-align: left;
+}
+
+/* Field labels */
+#productForm label {
+  display: block;
+  margin: 19px 0 8px;
+  color: #5e5041;
+  font-family: "Jost", Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.2px;
+}
+
+/* Text, number and file inputs */
+#productForm input {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  padding: 11px 13px;
+  background: #ffffff;
+  border: 1px solid #ded6ca;
+  border-radius: 6px;
+  color: #3d3329;
+  font-family: "Jost", Arial, sans-serif;
+  font-size: 13px;
+  letter-spacing: 0;
+  outline: none;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+#productForm input::placeholder,
+#productForm textarea::placeholder {
+  color: #a49a8e;
+}
+
+/* Focus effect */
+#productForm input:focus,
+#productForm textarea:focus,
+#productForm select:focus {
+  border-color: #a68a59;
+  box-shadow: 0 0 0 3px rgba(166, 138, 89, 0.1);
+  outline: none;
+}
+
+/* Description field */
+#productForm textarea {
+  display: block;
+  width: 100%;
+  min-height: 110px;
+  margin: 0;
+  padding: 12px 13px;
+  resize: vertical;
+  background: #ffffff;
+  border: 1px solid #ded6ca;
+  border-radius: 6px;
+  color: #3d3329;
+  font-family: "Jost", Arial, sans-serif;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* Product status dropdown */
+#productForm select {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  padding: 10px 13px;
+  background: #ffffff;
+  border: 1px solid #ded6ca;
+  border-radius: 6px;
+  color: #493b2e;
+  font-family: "Jost", Arial, sans-serif;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+/* Product image upload */
+#productForm input[type="file"] {
+  min-height: 48px;
+  padding: 8px;
+  background: #faf7f1;
+  cursor: pointer;
+}
+
+#productForm input[type="file"]::file-selector-button {
+  margin-right: 12px;
+  padding: 8px 13px;
+  border: 1px solid #d8c8ac;
+  border-radius: 4px;
+  background: #f1e6d8;
+  color: #604b30;
+  font-family: "Jost", Arial, sans-serif;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+/* Existing image instruction */
+#productForm > p:not(.message) {
+  margin-top: 9px;
+  color: #887b6c;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* Save and Cancel buttons */
+#productForm .product-form-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+#productForm .product-form-actions button {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+  margin: 0;
+  padding: 13px 18px;
+  border-radius: 5px;
+  font-family: "Jost", Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.6px;
+}
+
+/* Save button */
+#productForm #saveProductButton {
+  background: #a68a59;
+  color: #ffffff;
+}
+
+#productForm #saveProductButton:hover {
+  background: #887044;
+}
+
+/* Cancel button */
+#productForm #cancelProductButton {
+  background: #f3eee6;
+  color: #604b30;
+  border: 1px solid #e5d9c7;
+}
+
+#productForm #cancelProductButton:hover {
+  background: #eae1d4;
+}
+
+/* Form messages */
+#productForm #formMessage {
+  margin-top: 15px;
+  text-align: left;
+  line-height: 1.5;
+}
+
+/* Disabled save button */
+#productForm button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Tablet */
+@media (max-width: 850px) {
+  #productFormContainer {
+    padding: 25px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 520px) {
+  #productFormContainer {
+    margin: 20px auto 24px;
+    padding: 20px 15px;
+    border-radius: 9px;
+  }
+
+  #productForm h2 {
+    font-size: 22px;
+    margin-bottom: 20px;
+  }
+
+  #productForm label {
+    margin-top: 16px;
+  }
+
+  #productForm .product-form-actions {
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 22px;
+  }
+
+  #productForm .product-form-actions button {
+    width: 100%;
+  }
+} /* Elegant red Sign Out button */
+#logoutButton {
+  background: #a94f4f;
+  color: #ffffff;
+}
+
+#logoutButton:hover {
+  background: #8f3f3f;
+}
+/* Elegant red Sign Out button */
+#logoutButton {
+  background: #a94f4f;
+  color: #ffffff;
+}
+
+#logoutButton:hover {
+  background: #8f3f3f;
+}
+/* =========================================
+   COMPACT PRODUCT VIEW TOGGLE
+========================================= */
+
+/* Remove the toggle container background */
+*:has(> #listViewButton):has(> #gridViewButton) {
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Both toggle buttons */
+#listViewButton,
+#gridViewButton {
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  padding: 7px;
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  background: transparent;
+  color: #938675;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  font-size: 13px;
+  letter-spacing: 0;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+/* Slightly smaller icons */
+#listViewButton svg,
+#gridViewButton svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* Selected view */
+#listViewButton.active,
+#gridViewButton.active {
+  background: #f2ede3;
+  color: #806b49;
+  border-color: #e9e0d2;
+}
+
+/* Subtle hover */
+#listViewButton:hover,
+#gridViewButton:hover {
+  background: #f7f4ee;
+  color: #806b49;
+}
+
+/* =========================================
+   LEYDI LUXE CATEGORY FILTER BUTTONS
+========================================= */
+
+#categoryFilter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  width: 100%;
+  margin: 28px 0 35px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+#categoryFilter .category-filter-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: auto;
+  min-width: 0;
+  height: 38px;
+  padding: 0 22px;
+  margin: 0;
+
+  background: #ffffff;
+  color: #65564a;
+  border: 1px solid #e3dfda;
+  border-radius: 999px;
+
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 1.2px;
+  line-height: 1;
+  text-transform: uppercase;
+
+  white-space: nowrap;
+  cursor: pointer;
+
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+/* Selected category */
+#categoryFilter .category-filter-button.active {
+  background: #432713;
+  color: #ffffff;
+  border-color: #432713;
+}
+
+/* Hover effect */
+#categoryFilter .category-filter-button:not(.active):hover {
+  background: #f7f3ed;
+  border-color: #d7cfc3;
+  color: #432713;
+}
+
+/* Mobile layout */
+@media (max-width: 600px) {
+  #categoryFilter {
+    gap: 9px;
+    margin: 22px 0 28px;
+  }
+
+  #categoryFilter .category-filter-button {
+    height: 35px;
+    padding: 0 16px;
+    font-size: 9px;
+    letter-spacing: 0.9px;
+  }
+}
+/* Save Product Button */
+#saveProductButton {
+  background: #198754 !important;
+  background-color: #198754 !important;
+  color: #ffffff !important;
+  border: none;
+}
+
+/* Clear Form Button */
+#clearProductFormButton {
+  background-color: #dc3545;
+  color: #ffffff;
+  border: none;
+}

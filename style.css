@@ -422,7 +422,7 @@ h3 {
   text-align: center;
 }
 .page-title-sub {
-  margin-top: 0.5rem;
+  margin: 0.5rem auto 0;
   color: var(--ink-soft);
   font-size: 0.92rem;
   max-width: 520px;
@@ -1411,10 +1411,12 @@ section {
 }
 
 .product-body {
+  width: 100%;
+  box-sizing: border-box;
   padding: 0 1.1rem 0.8rem;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: stretch;
   text-align: center;
   gap: 0.1rem;
   background: var(--bg);
@@ -1434,22 +1436,59 @@ section {
   min-height: calc(1.35em * 2);
   width: 100%;
   text-align: center;
+  .product-body {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0 1.1rem 1rem;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    text-align: center;
+    gap: 0.8rem;
+  }
+
+  .product-name {
+    margin: 0;
+    width: 100%;
+    min-height: calc(1.35em * 2);
+  }
+
+  .product-price-row {
+    width: 100%;
+    margin-top: 0.2rem;
+  }
+
+  .product-actions {
+    width: 100%;
+    margin-top: auto;
+    padding-top: 0.3rem;
+    box-sizing: border-box;
+  }
+
+  .product-actions .btn-add-cart {
+    width: 100%;
+    display: flex;
+    box-sizing: border-box;
+  }
 }
 
 .product-price-row {
   display: flex;
   align-items: baseline;
   justify-content: center;
+  flex-wrap: wrap;
   gap: 0.5rem;
   width: 100%;
-  min-height: 1.4em; /* reserved so discounted/non-discounted cards stay the same height */
+  min-height: 1.4em;
 }
+
 .product-price {
   font-family: var(--font-label);
   font-size: 1rem;
   font-weight: 700;
-  color: var(--ink);
+  color: var(--wine);
 }
+
 .product-price-original {
   font-family: var(--font-label);
   font-size: 0.8rem;
@@ -1459,10 +1498,16 @@ section {
   opacity: 0.75;
 }
 
-.product-actions {
-  margin-top: auto;
-  padding-top: 0.35rem;
-  width: 100%;
+.product-discount {
+  font-family: var(--font-label);
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--wine);
+  background: rgba(128, 64, 76, 0.08);
+  padding: 0.2rem 0.4rem;
+  border-radius: 3px;
+  white-space: nowrap;
 }
 /* List view: single full-width column */
 .product-grid.view-list {
@@ -2103,13 +2148,13 @@ section {
   height: 47px;
   justify-content: center;
   align-items: center;
-  background: var(--ink);
-  color: var(--gold-light);
+  background: #422510;
+  color: #d9bd8c;
   padding: 0 0.85rem;
   border-radius: 14px;
   font-family: var(--font-label);
-  font-size: 0.7rem;
-  font-weight: 600;
+  font-size: 12px;
+  font-weight: 500;
   letter-spacing: 0.01em;
   display: flex;
   flex-wrap: nowrap;
@@ -2124,14 +2169,17 @@ section {
     color 0.3s var(--ease),
     transform 0.3s var(--ease);
 }
+
 .btn-add-cart:hover {
-  background: var(--wine);
+  background: #422510;
+  color: #d9bd8c;
   transform: translateY(-2px);
 }
+
 .btn-add-cart .icon {
   width: 15px;
   height: 15px;
-  stroke: currentColor;
+  stroke: #d9bd8c;
   fill: none;
   stroke-width: 1.8;
   flex-shrink: 0;
@@ -2219,4 +2267,45 @@ section {
     top: 10px !important;
     right: 10px !important;
   }
+}
+/* Add to Cart button, premium chocolate style */
+.product-actions button.btn-add-cart:not(.is-disabled) {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  height: 47px;
+  flex: 1 1 100%;
+  box-sizing: border-box;
+  margin: 0;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+
+  background: #422510;
+  color: #d9bd8c;
+
+  border: none;
+  border-radius: 14px;
+
+  font-family: var(--font-label);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.product-actions button.btn-add-cart:not(.is-disabled):hover {
+  background: #422510;
+  color: #d9bd8c;
+}
+
+.product-actions button.btn-add-cart:not(.is-disabled) .icon {
+  width: 15px;
+  height: 15px;
+  stroke: #d9bd8c;
+  fill: none;
+  flex-shrink: 0;
 }

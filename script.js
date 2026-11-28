@@ -383,9 +383,20 @@ function renderWishlist() {
         <div class="product-body">
           <h3 class="product-name">${p.name}</h3>
           <div class="product-price-row">
-            <span class="product-price">${p.price}</span>
-            ${p.originalPrice ? `<span class="product-price-original">${p.originalPrice}</span>` : ""}
-          </div>
+  ${
+    p.originalPrice
+      ? `<span class="product-price-original">${p.originalPrice}</span>`
+      : ""
+  }
+
+  <span class="product-price">${p.price}</span>
+
+  ${
+    p.discountPercent > 0
+      ? `<span class="product-discount">${p.discountPercent}% OFF</span>`
+      : ""
+  }
+</div>
           <div class="product-actions">
           ${
             soldOut
@@ -1230,10 +1241,22 @@ async function loadProductsFromSupabase() {
       loading: "lazy",
       desc: product.description || "",
       price: `₹${Number(product.price).toLocaleString("en-IN")}`,
-      originalPrice: product.original_price
-        ? `₹${Number(product.original_price).toLocaleString("en-IN")}`
-        : "",
-      inStock: product.stock_quantity > 0,
+
+      originalPrice:
+        Number(product.original_price) > Number(product.price)
+          ? `₹${Number(product.original_price).toLocaleString("en-IN")}`
+          : "",
+
+      discountPercent:
+        Number(product.original_price) > Number(product.price)
+          ? Math.round(
+              ((Number(product.original_price) - Number(product.price)) /
+                Number(product.original_price)) *
+                100,
+            )
+          : 0,
+
+      inStock: product.is_sold_out !== true,
     };
   });
 
