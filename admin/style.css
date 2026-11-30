@@ -1772,3 +1772,5 @@ body:has(.dashboard:not([hidden])) {
   color: #ffffff;
   border: none;
 }
+
+.photo-count{font-weight:600}
