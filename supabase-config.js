@@ -1,8 +1,9 @@
--- Run once in Supabase: SQL Editor
-alter table products add column if not exists image_paths text[] default '{}';
+const SUPABASE_URL = "https://skbdqzyaqekiuhvdspox.supabase.co";
 
--- Copy existing single photos into the new column
-update products
-set image_paths = array[image_path]
-where image_path is not null
-  and (image_paths is null or cardinality(image_paths) = 0);
+const SUPABASE_PUBLISHABLE_KEY =
+  "sb_publishable_zPTVEcu8jepENNPhvROQbg_kyS9gm56";
+
+window.supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_PUBLISHABLE_KEY,
+);
