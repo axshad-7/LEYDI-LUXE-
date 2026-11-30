@@ -17,6 +17,15 @@
   const productMessage = document.getElementById("productMessage");
 
   const BUCKET_NAME = "product-images";
+  const MAX_PRODUCT_IMAGES = 5;
+
+  // Returns every photo path of a product (supports old single-image products)
+  function getProductImagePaths(product) {
+    if (Array.isArray(product?.image_paths) && product.image_paths.length) {
+      return product.image_paths;
+    }
+    return product?.image_path ? [product.image_path] : [];
+  }
 
   let editingProductId = null;
   let selectedCategory = "All Pieces";
@@ -88,7 +97,7 @@
     }
   });
 
-  function showLogin() {
+ function showLogin() {
     loginSection.hidden = false;
     dashboardSection.hidden = true;
   }
@@ -147,7 +156,7 @@
     const { data, error } = await client
       .from("products")
       .select(
-        "id, code, name, description, price, category, stock_quantity, image_path, image_url, is_active, is_sold_out",
+        "id, code, name, description, price, category, stock_quantity, image_path, image_paths, image_url, is_active, is_sold_out",
       )
       .order("created_at", { ascending: false });
 
@@ -175,15 +184,17 @@
       productList.innerHTML = "<p>No products in this category.</p>";
       return;
     }
-
-    productList.innerHTML = filteredProducts
+productList.innerHTML = filteredProducts
       .map((product) => {
         let imageURL = "";
 
-        if (product.image_path) {
+        const photoPaths = getProductImagePaths(product);
+        const photoCount = photoPaths.length;
+
+        if (photoPaths.length) {
           const { data: imageData } = client.storage
             .from(BUCKET_NAME)
-            .getPublicUrl(product.image_path);
+            .getPublicUrl(photoPaths[0]);
 
           imageURL = imageData.publicUrl;
         } else if (product.image_url) {
@@ -229,6 +240,7 @@
             </p>
 
             <p>Stock: ${escapeHTML(product.stock_quantity ?? 0)}</p>
+            <p class="photo-count">Photos: ${photoCount}/${MAX_PRODUCT_IMAGES}</p>
            <div class="product-card-actions">
 
 <button
@@ -295,7 +307,8 @@
           placeholder="Enter product name"
         />
 
-        <label for="productCode">Product Code</label>
+
+            <label for="productCode">Product Code</label>
         <input
           type="text"
           id="productCode"
@@ -372,18 +385,20 @@
           value="${product ? escapeHTML(product.stock_quantity) : "0"}"
         />
 
-        <label for="productImage">Product Image</label>
+        <label for="productImage">Product Images (max ${MAX_PRODUCT_IMAGES})</label>
         <input
           type="file"
           id="productImage"
           accept="image/jpeg,image/png,image/webp"
+          multiple
         />
-
-        ${
-          product?.image_path
-            ? "<p>Leave the image field empty to keep the current image.</p>"
-            : ""
-        }
+        <p id="productImageCount">
+          ${
+            getProductImagePaths(product).length
+              ? `Current photos: ${getProductImagePaths(product).length}/${MAX_PRODUCT_IMAGES}. Leave empty to keep them, or select new photos to replace all.`
+              : `No photos yet. You can add up to ${MAX_PRODUCT_IMAGES}.`
+          }
+        </p>
 
     
        <div class="product-form-actions">
@@ -488,7 +503,7 @@
     saveButton.disabled = true;
     saveButton.textContent = existingProduct ? "Updating..." : "Saving...";
 
-    let uploadedImagePath = null;
+    let uploadedImagePaths = [];
 
     try {
       const name = document.getElementById("productName").value.trim();
@@ -505,8 +520,15 @@
       const originalPrice =
         originalPriceInput === "" ? null : Number(originalPriceInput);
       const stock = Number(document.getElementById("productStock").value);
-      const imageFile = document.getElementById("productImage").files[0];
+      const imageFiles = Array.from(
+        document.getElementById("productImage").files,
+      );
       const isActive = true;
+      if (imageFiles.length > MAX_PRODUCT_IMAGES) {
+        throw new Error(
+          `You can upload a maximum of ${MAX_PRODUCT_IMAGES} photos.`,
+        );
+      }
       if (!name || !code || !category) {
         throw new Error("Please complete all required fields.");
       }
@@ -527,8 +549,8 @@
       }
 
       // UPLOAD A NEW IMAGE IF SELECTED
-      if (imageFile) {
-        uploadedImagePath = await uploadProductImage(imageFile);
+      for (const file of imageFiles) {
+        uploadedImagePaths.push(await uploadProductImage(file));
       }
 
       const productData = {
@@ -542,8 +564,9 @@
         is_active: isActive,
       };
 
-      if (uploadedImagePath) {
-        productData.image_path = uploadedImagePath;
+      if (uploadedImagePaths.length) {
+        productData.image_paths = uploadedImagePaths;
+        productData.image_path = uploadedImagePaths[0];
       }
 
       if (existingProduct) {
@@ -556,10 +579,11 @@
         if (error) throw error;
 
         // REMOVE OLD IMAGE ONLY AFTER SUCCESSFUL UPDATE
-        if (uploadedImagePath && existingProduct.image_path) {
+        const oldPaths = getProductImagePaths(existingProduct);
+        if (uploadedImagePaths.length && oldPaths.length) {
           const { error: imageError } = await client.storage
             .from(BUCKET_NAME)
-            .remove([existingProduct.image_path]);
+            .remove(oldPaths);
 
           if (imageError) {
             showProductMessage(
@@ -571,7 +595,8 @@
         showProductMessage("Product updated successfully.");
       } else {
         // INSERT NEW PRODUCT
-        productData.image_path = uploadedImagePath;
+        productData.image_paths = uploadedImagePaths;
+        productData.image_path = uploadedImagePaths[0] || null;
 
         const { error } = await client.from("products").insert(productData);
 
@@ -590,8 +615,8 @@
       );
     } catch (error) {
       // CLEAN UP NEW IMAGE IF DATABASE OPERATION FAILED
-      if (uploadedImagePath) {
-        await client.storage.from(BUCKET_NAME).remove([uploadedImagePath]);
+      if (uploadedImagePaths.length) {
+        await client.storage.from(BUCKET_NAME).remove(uploadedImagePaths);
       }
 
       formMessage.textContent = error.message;
@@ -650,7 +675,7 @@
       const { data, error } = await client
         .from("products")
         .select(
-          "id, code, name, description, price, original_price, category, stock_quantity, image_path, is_active",
+          "id, code, name, description, price, original_price, category, stock_quantity, image_path, image_paths, is_active",
         )
         .eq("id", productId)
         .single();
@@ -672,12 +697,12 @@
         return;
       }
 
-      deleteButton.disabled = true;
+    deleteButton.disabled = true;
       deleteButton.textContent = "Deleting...";
 
       const { data: product, error: fetchError } = await client
         .from("products")
-        .select("image_path")
+        .select("image_path, image_paths")
         .eq("id", productId)
         .single();
 
@@ -700,10 +725,11 @@
 
       let message = "Product deleted successfully.";
 
-      if (product.image_path) {
+      const deletePaths = getProductImagePaths(product);
+      if (deletePaths.length) {
         const { error: storageError } = await client.storage
           .from(BUCKET_NAME)
-          .remove([product.image_path]);
+          .remove(deletePaths);
 
         if (storageError) {
           message =
