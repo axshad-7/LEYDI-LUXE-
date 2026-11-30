@@ -115,9 +115,9 @@ function autoTrimTransparentImage(imgEl) {
           if (y > maxY) maxY = y;
         }
       }
-    }
+}
 
-    if (!found) return;
+   if (!found) return;
 
     const pad = 3;
     minX = Math.max(0, minX - pad);
@@ -297,7 +297,6 @@ function clearWishlist() {
   syncWishlistHearts();
   renderWishlist();
 }
-
 function getWishlistCount() {
   return Object.keys(wishlist).length;
 }
@@ -499,6 +498,7 @@ function showCartToast(message) {
   showCartToast._t = setTimeout(() => toast.classList.remove("show"), 1800);
 }
 
+
 const ICON_TRASH = `<svg viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-13"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>`;
 const ICON_CHECK = `<svg class="icon" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>`;
 
@@ -637,6 +637,73 @@ function normalizeCategory(value) {
     .replace(/s$/, ""); // treat "necklaces" and "necklace" as the same key
 }
 
+
+/* ---------- PRODUCT PHOTO GALLERY ---------------------------------------*/
+function productImgTag(p, src, lazy = true) {
+  return `<img src="${src}" alt="${p.name}" ${lazy ? 'loading="lazy"' : ""} crossorigin="anonymous"
+         onload="window.autoTrimTransparentImage(this)"
+         onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'product-media-fallback',innerHTML:(window.ICONS && window.ICONS['${p.icon}']) || ''}))">`;
+}
+
+function productMediaHTML(p) {
+  const images = Array.isArray(p.images) ? p.images : [];
+
+  if (images.length > 1) {
+    return `
+    <div class="gallery-track" data-gallery>
+      ${images.map((src) => `<div class="gallery-slide">${productImgTag(p, src)}</div>`).join("")}
+    </div>
+    <span class="photo-count-badge" data-gallery-count>1/${images.length} photos</span>
+    <button type="button" class="gallery-btn gallery-prev" data-gallery-dir="-1" aria-label="Previous photo">&#8249;</button>
+    <button type="button" class="gallery-btn gallery-next" data-gallery-dir="1" aria-label="Next photo">&#8250;</button>
+    <div class="gallery-dots" aria-hidden="true">
+      ${images.map((_, i) => `<span class="gallery-dot${i === 0 ? " on" : ""}"></span>`).join("")}
+    </div>`;
+  }
+
+  return p.image
+    ? productImgTag(p, p.image)
+    : `<div class="product-media-fallback">${ICONS[p.icon] || ""}</div>`;
+}
+
+function initProductGallery() {
+  const grid = document.getElementById("productGrid");
+
+  // Prev / next buttons
+  grid.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-gallery-dir]");
+    if (!btn) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const track = btn.closest(".product-media").querySelector("[data-gallery]");
+    track.scrollBy({
+      left: Number(btn.dataset.galleryDir) * track.clientWidth,
+      behavior: "smooth",
+    });
+  });
+
+  // Update counter + dots while swiping/scrolling
+  grid.addEventListener(
+    "scroll",
+    (e) => {
+      const track = e.target;
+      if (!track.matches || !track.matches("[data-gallery]")) return;
+      const total = track.children.length;
+      const index = Math.min(
+        total - 1,
+        Math.round(track.scrollLeft / track.clientWidth),
+      );
+      const media = track.closest(".product-media");
+      media.querySelector("[data-gallery-count]").textContent =
+        `${index + 1}/${total} photos`;
+      media
+        .querySelectorAll(".gallery-dot")
+        .forEach((dot, i) => dot.classList.toggle("on", i === index));
+    },
+    true,
+  );
+}
+
 function renderProducts() {
   const grid = document.getElementById("productGrid");
   const list = getFilteredProducts();
@@ -646,13 +713,7 @@ function renderProducts() {
       (p, i) => `
   <article class="product-card${p.inStock === false ? " is-sold-out" : ""} reveal" style="transition-delay:${(i % 6) * 60}ms">
      <div class="product-media">
-${
-  p.image
-    ? `<img src="${p.image}" alt="${p.name}" loading="lazy" crossorigin="anonymous"
-         onload="window.autoTrimTransparentImage(this)"
-         onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'product-media-fallback',innerHTML:(window.ICONS && window.ICONS['${p.icon}']) || ''}))">`
-    : `<div class="product-media-fallback">${ICONS[p.icon] || ""}</div>`
-}
+${productMediaHTML(p)}
   <button type="button"
     class="wishlist-heart${isWishlisted(p) ? " active" : ""}"
     data-key="${cartKey(p)}"
@@ -735,8 +796,9 @@ function observeReveals() {
       },
       { threshold: 0.12, rootMargin: "0px 0px -40px 0px" },
     );
-  }
-  document
+     }
+
+document
     .querySelectorAll(".reveal:not(.is-visible)")
     .forEach((el) => revealObserver.observe(el));
 }
@@ -1137,8 +1199,7 @@ function initCart() {
   cartClose.addEventListener("click", closeCart);
   continueBtn.addEventListener("click", closeCart);
   checkoutBtn.addEventListener("click", openCheckout);
-
-  const summaryToggle = document.getElementById("checkoutSummaryToggle");
+const summaryToggle = document.getElementById("checkoutSummaryToggle");
   const summaryDetails = document.getElementById("checkoutSummaryDetails");
   summaryToggle.addEventListener("click", () => {
     summaryToggle.classList.toggle("open");
@@ -1223,13 +1284,20 @@ async function loadProductsFromSupabase() {
   PRODUCTS = data.map((product) => {
     let image = product.image_url || "";
 
-    if (product.image_path) {
-      const { data: imageData } = window.supabaseClient.storage
-        .from("product-images")
-        .getPublicUrl(product.image_path);
+    const photoPaths =
+      Array.isArray(product.image_paths) && product.image_paths.length
+        ? product.image_paths
+        : product.image_path
+          ? [product.image_path]
+          : [];
 
-      image = imageData.publicUrl;
-    }
+    const images = photoPaths.map(
+      (path) =>
+        window.supabaseClient.storage.from("product-images").getPublicUrl(path)
+          .data.publicUrl,
+    );
+
+    if (images.length) image = images[0];
 
     return {
       id: product.id,
@@ -1238,6 +1306,8 @@ async function loadProductsFromSupabase() {
       code: product.code,
       icon: product.category,
       image,
+      images,
+      photoCount: images.length,
       loading: "lazy",
       desc: product.description || "",
       price: `₹${Number(product.price).toLocaleString("en-IN")}`,
@@ -1271,6 +1341,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     renderCategories();
     renderFilters();
     renderProducts();
+    initProductGallery();
     initStickyHeader();
     initMobileNav();
     initStaticContactLinks();
