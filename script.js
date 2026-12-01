@@ -704,7 +704,7 @@ function initProductGallery() {
   );
 }
 
-/* ---------- PRODUCT DETAIL POPUP (tap a product -> gallery + zoom) -------*/
+/* ---------- PRODUCT PAGE (full screen, like Flipkart / Amazon) ------------*/
 function initProductModal() {
   const esc = (v) =>
     String(v ?? "").replace(
@@ -721,12 +721,18 @@ function initProductModal() {
   overlay.setAttribute("aria-label", "Product details");
   overlay.innerHTML = `
     <div class="pm-sheet">
-      <button type="button" class="pm-close" aria-label="Close">&times;</button>
+      <div class="pm-bar">
+        <button type="button" class="pm-close" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <span class="pm-bar-title" id="pmBarTitle"></span>
+      </div>
       <div class="pm-content" id="pmContent"></div>
+      <div class="pm-foot" id="pmFoot"></div>
     </div>`;
   document.body.appendChild(overlay);
 
   const content = overlay.querySelector("#pmContent");
+  const foot = overlay.querySelector("#pmFoot");
+  const barTitle = overlay.querySelector("#pmBarTitle");
   const closeBtn = overlay.querySelector(".pm-close");
 
   let current = null;
@@ -746,11 +752,23 @@ function initProductModal() {
     return p.image ? [p.image] : [];
   }
 
+  // Other products of the store: same category first, in-stock first
+  function suggestionsOf(p) {
+    const key = cartKey(p);
+    const inStockFirst = (a, b) =>
+      (b.inStock !== false) - (a.inStock !== false);
+    const others = PRODUCTS.filter((x) => cartKey(x) !== key);
+    const same = others.filter((x) => x.category === p.category).sort(inStockFirst);
+    const rest = others.filter((x) => x.category !== p.category).sort(inStockFirst);
+    return [...same, ...rest].slice(0, 8);
+  }
+
   function render(p) {
     const imgs = imagesOf(p);
     const key = cartKey(p);
     const soldOut = p.inStock === false;
     const multi = imgs.length > 1;
+    const sugg = suggestionsOf(p);
 
     const stageHTML = imgs.length
       ? `
@@ -786,40 +804,59 @@ function initProductModal() {
       : `<div class="pm-stage pm-noimg"><div class="product-media-fallback">${ICONS[p.icon] || ""}</div>
            <button type="button" class="wishlist-heart${isWishlisted(p) ? " active" : ""}" data-key="${esc(key)}" aria-label="Wishlist">${ICON_HEART}</button></div>`;
 
+    barTitle.textContent = p.name || "";
+
     content.innerHTML = `
-      <div class="pm-gallery">${stageHTML}</div>
-      <div class="pm-info">
-        <p class="pm-category">${esc(capitalize(p.category || ""))}</p>
-        <h2 class="pm-name">${esc(p.name)}</h2>
-        <div class="pm-price-row">
-          <span class="pm-price">${esc(p.price)}</span>
-          ${p.originalPrice ? `<span class="pm-price-original">${esc(p.originalPrice)}</span>` : ""}
-          ${p.discountPercent ? `<span class="pm-off">${esc(p.discountPercent)}% off</span>` : ""}
-        </div>
-        ${p.desc ? `<p class="pm-desc">${esc(p.desc)}</p>` : ""}
-        <div class="pm-actions">
-          ${
-            soldOut
-              ? `<span class="btn-add-cart is-disabled" aria-disabled="true">Sold Out</span>`
-              : `<button type="button" class="btn-add-cart${isInCart(key) ? " is-added" : ""}" data-key="${esc(key)}">${isInCart(key) ? "Added to Cart" : `${ICON_CART} Add to Cart`}</button>`
-          }
-        </div>
-      </div>
-      <section class="pm-reviews" id="pmReviews" aria-label="Customer reviews">
-        <h3 class="pm-rv-title">Ratings &amp; Reviews</h3>
-        <div id="pmRvSummary"></div>
-        <div id="pmRvList" class="pm-rv-list"><p class="pm-rv-note">Loading reviews…</p></div>
-        <div class="pm-rv-form" id="pmRvForm">
-          <h4 class="pm-rv-formtitle">Write a review</h4>
-          <div class="pm-rv-pick" role="radiogroup" aria-label="Your rating">
-            ${[1, 2, 3, 4, 5].map((n) => `<button type="button" class="pm-star-btn" data-pm-star="${n}" aria-label="${n} star${n > 1 ? "s" : ""}">&#9733;</button>`).join("")}
+      <div class="pm-page">
+        <div class="pm-gallery">${stageHTML}</div>
+        <div class="pm-info">
+          <p class="pm-category">${esc(capitalize(p.category || ""))}</p>
+          <h2 class="pm-name">${esc(p.name)}</h2>
+          <div class="pm-price-row">
+            <span class="pm-price">${esc(p.price)}</span>
+            ${p.originalPrice ? `<span class="pm-price-original">${esc(p.originalPrice)}</span>` : ""}
+            ${p.discountPercent ? `<span class="pm-off">${esc(p.discountPercent)}% off</span>` : ""}
           </div>
-          <input type="text" id="pmRvName" class="pm-rv-input" maxlength="40" placeholder="Your name" autocomplete="name">
-          <textarea id="pmRvComment" class="pm-rv-input" maxlength="500" rows="3" placeholder="Share your experience with this product (optional)"></textarea>
-          <button type="button" class="pm-rv-submit" data-pm-submit>Submit review</button>
-          <p class="pm-rv-msg" id="pmRvMsg" aria-live="polite"></p>
+          ${p.desc ? `<p class="pm-desc">${esc(p.desc)}</p>` : ""}
         </div>
-      </section>`;
+
+        <section class="pm-reviews" aria-label="Ratings">
+          <h3 class="pm-rv-title">Ratings</h3>
+          <div id="pmRvSummary"><p class="pm-rv-note">Loading ratings…</p></div>
+          <div class="pm-rv-form" id="pmRvForm">
+            <h4 class="pm-rv-formtitle">Rate this product</h4>
+            <div class="pm-rv-pick" role="radiogroup" aria-label="Your rating">
+              ${[1, 2, 3, 4, 5].map((n) => `<button type="button" class="pm-star-btn" data-pm-star="${n}" aria-label="${n} star${n > 1 ? "s" : ""}">&#9733;</button>`).join("")}
+            </div>
+            <button type="button" class="pm-rv-submit" data-pm-submit>Submit rating</button>
+            <p class="pm-rv-msg" id="pmRvMsg" aria-live="polite"></p>
+          </div>
+        </section>
+
+        ${
+          sugg.length
+            ? `<section class="pm-suggest" aria-label="You may also like">
+          <h3 class="pm-sg-title">You may also like</h3>
+          <div class="pm-sg-grid">
+            ${sugg
+              .map((x) => {
+                const im = imagesOf(x)[0];
+                return `<button type="button" class="pm-sg" data-pm-sug="${esc(cartKey(x))}">
+                  <span class="pm-sg-img">${im ? `<img src="${esc(im)}" alt="${esc(x.name)}" loading="lazy" draggable="false" onerror="this.remove()">` : ""}</span>
+                  <span class="pm-sg-name">${esc(x.name)}</span>
+                  <span class="pm-sg-price">${esc(x.price)}${x.originalPrice ? ` <s>${esc(x.originalPrice)}</s>` : ""}</span>
+                </button>`;
+              })
+              .join("")}
+          </div>
+        </section>`
+            : ""
+        }
+      </div>`;
+
+    foot.innerHTML = soldOut
+      ? `<span class="btn-add-cart is-disabled" aria-disabled="true">Sold Out</span>`
+      : `<button type="button" class="btn-add-cart${isInCart(key) ? " is-added" : ""}" data-key="${esc(key)}">${isInCart(key) ? "Added to Cart" : `${ICON_CART} Add to Cart`}</button>`;
 
     pickedRating = 0;
     stage = content.querySelector("#pmStage");
@@ -827,23 +864,21 @@ function initProductModal() {
     index = 0;
     zoomed = false;
     if (track) track.addEventListener("scroll", onScroll, { passive: true });
-    loadReviews(p);
+    loadRatings(p);
   }
 
-  /* ---------- Reviews (stars + comments) ---------- */
+  /* ---------- Ratings (stars only) ---------- */
   function starsHTML(avg) {
     const pct = Math.max(0, Math.min(100, (avg / 5) * 100));
     return `<span class="pm-stars" style="--pct:${pct}%" aria-label="${avg.toFixed(1)} out of 5"></span>`;
   }
 
-  function renderReviews(list) {
+  function renderRatings(list) {
     const summary = content.querySelector("#pmRvSummary");
-    const box = content.querySelector("#pmRvList");
-    if (!summary || !box) return;
+    if (!summary) return;
 
     if (!list.length) {
-      summary.innerHTML = "";
-      box.innerHTML = `<p class="pm-rv-note">No reviews yet. Be the first to review this product!</p>`;
+      summary.innerHTML = `<p class="pm-rv-note">No ratings yet. Be the first to rate this product!</p>`;
       return;
     }
 
@@ -856,7 +891,7 @@ function initProductModal() {
         <div class="pm-rv-avg">
           <span class="pm-rv-avgnum">${avg.toFixed(1)}</span>
           ${starsHTML(avg)}
-          <span class="pm-rv-count">${total} review${total > 1 ? "s" : ""}</span>
+          <span class="pm-rv-count">${total} rating${total > 1 ? "s" : ""}</span>
         </div>
         <div class="pm-rv-bars">
           ${[5, 4, 3, 2, 1]
@@ -869,44 +904,24 @@ function initProductModal() {
             .join("")}
         </div>
       </div>`;
-
-    box.innerHTML = list
-      .map((r) => {
-        const date = new Date(r.created_at).toLocaleDateString("en-IN", {
-          day: "numeric",
-          month: "short",
-          year: "numeric",
-        });
-        return `
-        <article class="pm-rv">
-          <div class="pm-rv-head">
-            <strong>${esc(r.name)}</strong>
-            ${starsHTML(r.rating)}
-            <span class="pm-rv-date">${esc(date)}</span>
-          </div>
-          ${r.comment ? `<p class="pm-rv-text">${esc(r.comment)}</p>` : ""}
-        </article>`;
-      })
-      .join("");
   }
 
-  async function loadReviews(p) {
+  async function loadRatings(p) {
     const id = String(p.id);
     try {
       const { data, error } = await window.supabaseClient
         .from("reviews")
-        .select("id, name, rating, comment, created_at")
+        .select("rating")
         .eq("product_id", id)
-        .order("created_at", { ascending: false })
-        .limit(100);
+        .limit(1000);
       if (error) throw error;
-      if (!current || String(current.id) !== id) return; // popup changed meanwhile
-      renderReviews(data || []);
+      if (!current || String(current.id) !== id) return; // another product opened meanwhile
+      renderRatings(data || []);
     } catch (err) {
-      console.error("Failed to load reviews:", err);
-      const box = content.querySelector("#pmRvList");
+      console.error("Failed to load ratings:", err);
+      const summary = content.querySelector("#pmRvSummary");
       const form = content.querySelector("#pmRvForm");
-      if (box) box.innerHTML = `<p class="pm-rv-note">Reviews are not available right now.</p>`;
+      if (summary) summary.innerHTML = `<p class="pm-rv-note">Ratings are not available right now.</p>`;
       if (form) form.style.display = "none";
     }
   }
@@ -918,28 +933,22 @@ function initProductModal() {
     });
   }
 
-  async function submitReview() {
+  async function submitRating() {
     if (!current) return;
     const msg = content.querySelector("#pmRvMsg");
-    const nameEl = content.querySelector("#pmRvName");
-    const commentEl = content.querySelector("#pmRvComment");
     const btn = content.querySelector("[data-pm-submit]");
     const say = (t, ok) => {
       msg.textContent = t;
       msg.className = "pm-rv-msg" + (ok ? " ok" : " err");
     };
-
-    const name = nameEl.value.trim();
-    const comment = commentEl.value.trim();
     const id = String(current.id);
 
     if (!pickedRating) return say("Please tap the stars to give a rating.");
-    if (!name) return say("Please enter your name.");
 
     const guardKey = `ll_reviewed_${id}`;
     try {
       if (localStorage.getItem(guardKey))
-        return say("You have already reviewed this product. Thank you!", true);
+        return say("You have already rated this product. Thank you!", true);
     } catch (_) {}
 
     btn.disabled = true;
@@ -947,28 +956,27 @@ function initProductModal() {
     try {
       const { error } = await window.supabaseClient.from("reviews").insert({
         product_id: id,
-        name: name.slice(0, 40),
+        name: "Customer",
         rating: pickedRating,
-        comment: comment ? comment.slice(0, 500) : null,
+        comment: null,
       });
       if (error) throw error;
       try {
         localStorage.setItem(guardKey, "1");
       } catch (_) {}
-      say("Thank you! Your review has been added.", true);
-      nameEl.value = "";
-      commentEl.value = "";
+      say("Thank you! Your rating has been added.", true);
       setPicked(0);
-      loadReviews(current);
+      loadRatings(current);
     } catch (err) {
-      console.error("Review failed:", err);
-      say("Sorry, we could not save your review. Please try again.");
+      console.error("Rating failed:", err);
+      say("Sorry, we could not save your rating. Please try again.");
     } finally {
       btn.disabled = false;
-      btn.textContent = "Submit review";
+      btn.textContent = "Submit rating";
     }
   }
 
+  /* ---------- Gallery + zoom ---------- */
   function onScroll() {
     if (zoomed) return;
     const total = track.children.length;
@@ -1020,7 +1028,8 @@ function initProductModal() {
     const img = slide && slide.querySelector("img");
     if (!img) return;
     if (on) {
-      setOrigin(img, slide, x ?? slide.getBoundingClientRect().left + slide.clientWidth / 2, y ?? slide.getBoundingClientRect().top + slide.clientHeight / 2);
+      const r = slide.getBoundingClientRect();
+      setOrigin(img, slide, x ?? r.left + r.width / 2, y ?? r.top + r.height / 2);
       img.style.transform = "scale(2.4)";
     } else {
       img.style.transform = "";
@@ -1030,13 +1039,14 @@ function initProductModal() {
     if (hint) hint.style.opacity = on ? "0" : "";
   }
 
+  /* ---------- Open / close ---------- */
   function open(p) {
     current = p;
     render(p);
     isOpen = true;
     overlay.classList.add("open");
     document.body.classList.add("pm-lock");
-    content.scrollTop = 0;
+    content.scrollTo({ top: 0 });
     if (!pushed) {
       history.pushState({ pm: true }, "");
       pushed = true;
@@ -1059,7 +1069,7 @@ function initProductModal() {
     }
   }
 
-  // Open from a product card (ignore clicks on heart / add-to-cart / card gallery arrows)
+  // Open from a product card (ignore heart / add-to-cart / card gallery arrows)
   document.getElementById("productGrid").addEventListener("click", (e) => {
     if (e.target.closest(".wishlist-heart, .btn-add-cart, [data-gallery-dir]"))
       return;
@@ -1069,9 +1079,16 @@ function initProductModal() {
     if (p) open(p);
   });
 
-  // Clicks inside the popup
+  // Clicks inside the product page
   overlay.addEventListener("click", (e) => {
-    if (e.target === overlay || e.target.closest(".pm-close")) return close();
+    if (e.target.closest(".pm-close")) return close();
+
+    const sug = e.target.closest("[data-pm-sug]");
+    if (sug) {
+      const p = PRODUCTS.find((x) => cartKey(x) === sug.dataset.pmSug);
+      if (p) open(p);
+      return;
+    }
 
     const dirBtn = e.target.closest("[data-pm-dir]");
     if (dirBtn) return goTo(index + Number(dirBtn.dataset.pmDir));
@@ -1082,7 +1099,7 @@ function initProductModal() {
     const star = e.target.closest("[data-pm-star]");
     if (star) return setPicked(Number(star.dataset.pmStar));
 
-    if (e.target.closest("[data-pm-submit]")) return submitReview();
+    if (e.target.closest("[data-pm-submit]")) return submitRating();
 
     const heart = e.target.closest(".wishlist-heart");
     if (heart) {
@@ -1122,14 +1139,12 @@ function initProductModal() {
 
   document.addEventListener("keydown", (e) => {
     if (!isOpen) return;
-    const typing = e.target.matches && e.target.matches("input, textarea");
     if (e.key === "Escape") close();
-    else if (typing) return;
     else if (e.key === "ArrowRight") goTo(index + 1);
     else if (e.key === "ArrowLeft") goTo(index - 1);
   });
 
-  // Phone Back button closes the popup instead of leaving the site
+  // Phone Back button closes the product page instead of leaving the site
   window.addEventListener("popstate", () => {
     if (isOpen) close(true);
   });
