@@ -115,9 +115,9 @@ function autoTrimTransparentImage(imgEl) {
           if (y > maxY) maxY = y;
         }
       }
-}
+    }
 
-   if (!found) return;
+    if (!found) return;
 
     const pad = 3;
     minX = Math.max(0, minX - pad);
@@ -297,6 +297,7 @@ function clearWishlist() {
   syncWishlistHearts();
   renderWishlist();
 }
+
 function getWishlistCount() {
   return Object.keys(wishlist).length;
 }
@@ -497,7 +498,6 @@ function showCartToast(message) {
   clearTimeout(showCartToast._t);
   showCartToast._t = setTimeout(() => toast.classList.remove("show"), 1800);
 }
-
 
 const ICON_TRASH = `<svg viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-13"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>`;
 const ICON_CHECK = `<svg class="icon" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>`;
@@ -704,6 +704,273 @@ function initProductGallery() {
   );
 }
 
+/* ---------- PRODUCT DETAIL POPUP (tap a product -> gallery + zoom) -------*/
+function initProductModal() {
+  const esc = (v) =>
+    String(v ?? "").replace(
+      /[&<>"']/g,
+      (c) =>
+        ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c],
+    );
+
+  const overlay = document.createElement("div");
+  overlay.className = "pm-overlay";
+  overlay.id = "productModal";
+  overlay.setAttribute("role", "dialog");
+  overlay.setAttribute("aria-modal", "true");
+  overlay.setAttribute("aria-label", "Product details");
+  overlay.innerHTML = `
+    <div class="pm-sheet">
+      <button type="button" class="pm-close" aria-label="Close">&times;</button>
+      <div class="pm-content" id="pmContent"></div>
+    </div>`;
+  document.body.appendChild(overlay);
+
+  const content = overlay.querySelector("#pmContent");
+  const closeBtn = overlay.querySelector(".pm-close");
+
+  let current = null;
+  let isOpen = false;
+  let pushed = false;
+  let index = 0;
+  let zoomed = false;
+  let stage = null;
+  let track = null;
+
+  const ICON_CART = `<svg class="icon" viewBox="0 0 24 24"><path d="M3 4h2l2.4 12.4a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 2-1.6L21 8H6"/><circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg>`;
+  const ICON_HEART = `<svg viewBox="0 0 24 24"><path d="M12 20.5s-7-4.35-9.5-9A5.5 5.5 0 0 1 12 6.5a5.5 5.5 0 0 1 9.5 5c-2.5 4.65-9.5 9-9.5 9z"/></svg>`;
+
+  function imagesOf(p) {
+    if (Array.isArray(p.images) && p.images.length) return p.images;
+    return p.image ? [p.image] : [];
+  }
+
+  function render(p) {
+    const imgs = imagesOf(p);
+    const key = cartKey(p);
+    const soldOut = p.inStock === false;
+    const multi = imgs.length > 1;
+
+    const stageHTML = imgs.length
+      ? `
+      <div class="pm-stage" id="pmStage">
+        <div class="pm-track" id="pmTrack">
+          ${imgs
+            .map(
+              (src) =>
+                `<div class="pm-slide"><img src="${esc(src)}" alt="${esc(p.name)}" draggable="false"></div>`,
+            )
+            .join("")}
+        </div>
+        <button type="button" class="wishlist-heart${isWishlisted(p) ? " active" : ""}" data-key="${esc(key)}" aria-label="Wishlist" aria-pressed="${isWishlisted(p)}">${ICON_HEART}</button>
+        ${
+          multi
+            ? `<button type="button" class="pm-nav pm-prev" data-pm-dir="-1" aria-label="Previous photo">&#8249;</button>
+               <button type="button" class="pm-nav pm-next" data-pm-dir="1" aria-label="Next photo">&#8250;</button>
+               <span class="pm-counter" id="pmCounter">1/${imgs.length}</span>`
+            : ""
+        }
+        <span class="pm-hint" id="pmHint">Tap photo to zoom</span>
+      </div>
+      ${
+        multi
+          ? `<div class="pm-thumbs" id="pmThumbs">${imgs
+              .map(
+                (src, i) =>
+                  `<button type="button" class="pm-thumb${i === 0 ? " on" : ""}" data-pm-thumb="${i}" aria-label="Photo ${i + 1}"><img src="${esc(src)}" alt="" draggable="false"></button>`,
+              )
+              .join("")}</div>`
+          : ""
+      }`
+      : `<div class="pm-stage pm-noimg"><div class="product-media-fallback">${ICONS[p.icon] || ""}</div>
+           <button type="button" class="wishlist-heart${isWishlisted(p) ? " active" : ""}" data-key="${esc(key)}" aria-label="Wishlist">${ICON_HEART}</button></div>`;
+
+    content.innerHTML = `
+      <div class="pm-gallery">${stageHTML}</div>
+      <div class="pm-info">
+        <p class="pm-category">${esc(capitalize(p.category || ""))}</p>
+        <h2 class="pm-name">${esc(p.name)}</h2>
+        <div class="pm-price-row">
+          <span class="pm-price">${esc(p.price)}</span>
+          ${p.originalPrice ? `<span class="pm-price-original">${esc(p.originalPrice)}</span>` : ""}
+          ${p.discountPercent ? `<span class="pm-off">${esc(p.discountPercent)}% off</span>` : ""}
+        </div>
+        ${p.desc ? `<p class="pm-desc">${esc(p.desc)}</p>` : ""}
+        <div class="pm-actions">
+          ${
+            soldOut
+              ? `<span class="btn-add-cart is-disabled" aria-disabled="true">Sold Out</span>`
+              : `<button type="button" class="btn-add-cart${isInCart(key) ? " is-added" : ""}" data-key="${esc(key)}">${isInCart(key) ? "Added to Cart" : `${ICON_CART} Add to Cart`}</button>`
+          }
+        </div>
+      </div>`;
+
+    stage = content.querySelector("#pmStage");
+    track = content.querySelector("#pmTrack");
+    index = 0;
+    zoomed = false;
+    if (track) track.addEventListener("scroll", onScroll, { passive: true });
+  }
+
+  function onScroll() {
+    if (zoomed) return;
+    const total = track.children.length;
+    const i = Math.min(
+      total - 1,
+      Math.max(0, Math.round(track.scrollLeft / track.clientWidth)),
+    );
+    if (i === index) return;
+    index = i;
+    updateIndicators();
+  }
+
+  function updateIndicators() {
+    const total = track ? track.children.length : 0;
+    const counter = content.querySelector("#pmCounter");
+    if (counter) counter.textContent = `${index + 1}/${total}`;
+    content.querySelectorAll(".pm-thumb").forEach((t, i) => {
+      t.classList.toggle("on", i === index);
+      if (i === index) {
+        const wrap = t.parentElement;
+        wrap.scrollTo({
+          left: t.offsetLeft - wrap.clientWidth / 2 + t.clientWidth / 2,
+          behavior: "smooth",
+        });
+      }
+    });
+  }
+
+  function goTo(i) {
+    if (!track) return;
+    const total = track.children.length;
+    const next = (i + total) % total;
+    if (zoomed) setZoom(false);
+    track.scrollTo({ left: next * track.clientWidth, behavior: "smooth" });
+  }
+
+  function setOrigin(img, slide, x, y) {
+    const r = slide.getBoundingClientRect();
+    const px = Math.min(100, Math.max(0, ((x - r.left) / r.width) * 100));
+    const py = Math.min(100, Math.max(0, ((y - r.top) / r.height) * 100));
+    img.style.transformOrigin = `${px}% ${py}%`;
+  }
+
+  function setZoom(on, x, y) {
+    if (!track || !stage) return;
+    zoomed = on;
+    stage.classList.toggle("zoomed", on);
+    const slide = track.children[index];
+    const img = slide && slide.querySelector("img");
+    if (!img) return;
+    if (on) {
+      setOrigin(img, slide, x ?? slide.getBoundingClientRect().left + slide.clientWidth / 2, y ?? slide.getBoundingClientRect().top + slide.clientHeight / 2);
+      img.style.transform = "scale(2.4)";
+    } else {
+      img.style.transform = "";
+      img.style.transformOrigin = "";
+    }
+    const hint = content.querySelector("#pmHint");
+    if (hint) hint.style.opacity = on ? "0" : "";
+  }
+
+  function open(p) {
+    current = p;
+    render(p);
+    isOpen = true;
+    overlay.classList.add("open");
+    document.body.classList.add("pm-lock");
+    content.scrollTop = 0;
+    if (!pushed) {
+      history.pushState({ pm: true }, "");
+      pushed = true;
+    }
+    setTimeout(() => closeBtn.focus({ preventScroll: true }), 50);
+  }
+
+  function close(fromPop) {
+    if (!isOpen) return;
+    isOpen = false;
+    setZoom(false);
+    overlay.classList.remove("open");
+    document.body.classList.remove("pm-lock");
+    current = null;
+    if (pushed && !fromPop) {
+      pushed = false;
+      history.back();
+    } else {
+      pushed = false;
+    }
+  }
+
+  // Open from a product card (ignore clicks on heart / add-to-cart / card gallery arrows)
+  document.getElementById("productGrid").addEventListener("click", (e) => {
+    if (e.target.closest(".wishlist-heart, .btn-add-cart, [data-gallery-dir]"))
+      return;
+    const card = e.target.closest(".product-card");
+    if (!card) return;
+    const p = PRODUCTS.find((x) => cartKey(x) === card.dataset.key);
+    if (p) open(p);
+  });
+
+  // Clicks inside the popup
+  overlay.addEventListener("click", (e) => {
+    if (e.target === overlay || e.target.closest(".pm-close")) return close();
+
+    const dirBtn = e.target.closest("[data-pm-dir]");
+    if (dirBtn) return goTo(index + Number(dirBtn.dataset.pmDir));
+
+    const thumb = e.target.closest("[data-pm-thumb]");
+    if (thumb) return goTo(Number(thumb.dataset.pmThumb));
+
+    const heart = e.target.closest(".wishlist-heart");
+    if (heart) {
+      if (current) toggleWishlist(current);
+      return;
+    }
+
+    const cartBtn = e.target.closest(".btn-add-cart");
+    if (cartBtn) {
+      if (
+        current &&
+        !cartBtn.classList.contains("is-disabled") &&
+        !cartBtn.classList.contains("is-added")
+      )
+        addToCart(current);
+      return;
+    }
+
+    // Tap on the photo -> zoom in / out
+    const slide = e.target.closest(".pm-slide");
+    if (slide) {
+      if (zoomed) setZoom(false);
+      else setZoom(true, e.clientX, e.clientY);
+    }
+  });
+
+  // While zoomed, moving the pointer / finger pans the photo
+  function pan(e) {
+    if (!zoomed || !track) return;
+    const slide = track.children[index];
+    const img = slide && slide.querySelector("img");
+    if (img) setOrigin(img, slide, e.clientX, e.clientY);
+  }
+  overlay.addEventListener("pointermove", (e) => {
+    if (e.pointerType === "mouse" || e.buttons) pan(e);
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (!isOpen) return;
+    if (e.key === "Escape") close();
+    else if (e.key === "ArrowRight") goTo(index + 1);
+    else if (e.key === "ArrowLeft") goTo(index - 1);
+  });
+
+  // Phone Back button closes the popup instead of leaving the site
+  window.addEventListener("popstate", () => {
+    if (isOpen) close(true);
+  });
+}
+
 function renderProducts() {
   const grid = document.getElementById("productGrid");
   const list = getFilteredProducts();
@@ -711,7 +978,7 @@ function renderProducts() {
   grid.innerHTML = list
     .map(
       (p, i) => `
-  <article class="product-card${p.inStock === false ? " is-sold-out" : ""} reveal" style="transition-delay:${(i % 6) * 60}ms">
+  <article class="product-card${p.inStock === false ? " is-sold-out" : ""} reveal" data-key="${cartKey(p)}" style="transition-delay:${(i % 6) * 60}ms">
      <div class="product-media">
 ${productMediaHTML(p)}
   <button type="button"
@@ -796,9 +1063,8 @@ function observeReveals() {
       },
       { threshold: 0.12, rootMargin: "0px 0px -40px 0px" },
     );
-     }
-
-document
+  }
+  document
     .querySelectorAll(".reveal:not(.is-visible)")
     .forEach((el) => revealObserver.observe(el));
 }
@@ -1199,7 +1465,8 @@ function initCart() {
   cartClose.addEventListener("click", closeCart);
   continueBtn.addEventListener("click", closeCart);
   checkoutBtn.addEventListener("click", openCheckout);
-const summaryToggle = document.getElementById("checkoutSummaryToggle");
+
+  const summaryToggle = document.getElementById("checkoutSummaryToggle");
   const summaryDetails = document.getElementById("checkoutSummaryDetails");
   summaryToggle.addEventListener("click", () => {
     summaryToggle.classList.toggle("open");
@@ -1342,6 +1609,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     renderFilters();
     renderProducts();
     initProductGallery();
+    initProductModal();
     initStickyHeader();
     initMobileNav();
     initStaticContactLinks();
