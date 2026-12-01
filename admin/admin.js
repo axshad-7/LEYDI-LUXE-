@@ -49,6 +49,160 @@
     productMessage.textContent = message;
   }
 
+  /* =========================================
+   RATINGS (customer star ratings)
+========================================= */
+
+  function ratingStars(n) {
+    return "\u2605".repeat(n) + "\u2606".repeat(5 - n);
+  }
+
+  function showRatingMessage(message) {
+    const el = document.getElementById("ratingMessage");
+    if (el) el.textContent = message || "";
+  }
+
+  async function loadRatings() {
+    const summaryEl = document.getElementById("ratingSummary");
+    const listEl = document.getElementById("ratingList");
+    if (!summaryEl || !listEl) return;
+
+    listEl.innerHTML = "<p>Loading ratings...</p>";
+    summaryEl.innerHTML = "";
+    showRatingMessage("");
+
+    const [reviewsRes, productsRes] = await Promise.all([
+      client
+        .from("reviews")
+        .select("id, product_id, rating, comment, is_approved, created_at")
+        .order("created_at", { ascending: false })
+        .limit(1000),
+      client.from("products").select("id, name"),
+    ]);
+
+    if (reviewsRes.error) {
+      listEl.innerHTML = "<p>Could not load ratings.</p>";
+      showRatingMessage("Ratings error: " + reviewsRes.error.message);
+      return;
+    }
+
+    const names = {};
+    (productsRes.data || []).forEach((p) => {
+      names[String(p.id)] = p.name;
+    });
+
+    const all = reviewsRes.data || [];
+
+    if (!all.length) {
+      listEl.innerHTML = "<p>No ratings yet.</p>";
+      return;
+    }
+
+    // Average per product (visible ratings only - same as the website)
+    const groups = {};
+    all
+      .filter((r) => r.is_approved)
+      .forEach((r) => {
+        const g = (groups[r.product_id] ||= { count: 0, sum: 0 });
+        g.count += 1;
+        g.sum += r.rating;
+      });
+
+    const rows = Object.entries(groups).sort((a, b) => b[1].count - a[1].count);
+
+    summaryEl.innerHTML = rows.length
+      ? rows
+          .map(([pid, g]) => {
+            const avg = g.sum / g.count;
+            return `
+        <div class="rating-row">
+          <div>
+            <strong>${escapeHTML(names[pid] || "Deleted product")}</strong>
+            <div class="rating-meta">${g.count} rating${g.count > 1 ? "s" : ""}</div>
+          </div>
+          <div class="rating-avg">
+            <span class="rating-stars">${ratingStars(Math.round(avg))}</span>
+            <strong>${avg.toFixed(1)}</strong>
+          </div>
+        </div>`;
+          })
+          .join("")
+      : "<p>No visible ratings.</p>";
+
+    listEl.innerHTML = all
+      .slice(0, 100)
+      .map((r) => {
+        const date = new Date(r.created_at).toLocaleString("en-IN", {
+          day: "numeric",
+          month: "short",
+          year: "numeric",
+          hour: "numeric",
+          minute: "2-digit",
+        });
+        return `
+        <div class="rating-row">
+          <div class="rating-main">
+            <strong>${escapeHTML(names[r.product_id] || "Deleted product")}</strong>
+            <div>
+              <span class="rating-stars">${ratingStars(r.rating)}</span>
+              <span class="rating-badge ${r.is_approved ? "visible" : "hidden"}">${r.is_approved ? "Visible" : "Hidden"}</span>
+            </div>
+            <div class="rating-meta">${escapeHTML(date)}</div>
+            ${r.comment ? `<div class="rating-comment">${escapeHTML(r.comment)}</div>` : ""}
+          </div>
+          <div class="rating-actions">
+            <button type="button" class="rating-btn" data-rating-action="toggle" data-id="${escapeHTML(r.id)}" data-visible="${r.is_approved}">${r.is_approved ? "Hide" : "Show"}</button>
+            <button type="button" class="rating-btn danger" data-rating-action="delete" data-id="${escapeHTML(r.id)}">Delete</button>
+          </div>
+        </div>`;
+      })
+      .join("");
+  }
+
+  document.getElementById("ratingList")?.addEventListener("click", async (e) => {
+    const btn = e.target.closest("[data-rating-action]");
+    if (!btn) return;
+
+    const id = btn.dataset.id;
+    const action = btn.dataset.ratingAction;
+    const notAllowed =
+      "Not allowed. Run the admin ratings SQL in Supabase first (supabase-reviews-admin).";
+
+    btn.disabled = true;
+    showRatingMessage("");
+
+    if (action === "delete") {
+      if (!confirm("Delete this rating permanently?")) {
+        btn.disabled = false;
+        return;
+      }
+      const { data, error } = await client
+        .from("reviews")
+        .delete()
+        .eq("id", id)
+        .select("id");
+      if (error) showRatingMessage("Delete failed: " + error.message);
+      else if (!data || !data.length) showRatingMessage(notAllowed);
+    } else {
+      const makeVisible = btn.dataset.visible !== "true";
+      const { data, error } = await client
+        .from("reviews")
+        .update({ is_approved: makeVisible })
+        .eq("id", id)
+        .select("id");
+      if (error) showRatingMessage("Update failed: " + error.message);
+      else if (!data || !data.length) showRatingMessage(notAllowed);
+    }
+
+    const msg = document.getElementById("ratingMessage")?.textContent;
+    await loadRatings();
+    if (msg) showRatingMessage(msg);
+  });
+
+  document
+    .getElementById("refreshRatingsButton")
+    ?.addEventListener("click", loadRatings);
+
   // CHECK ADMIN ACCESS
   async function checkAdminAccess(user) {
     const { data, error } = await client
@@ -68,6 +222,7 @@
     adminRole.textContent = "Account role: " + data.role;
 
     await loadProducts();
+    await loadRatings();
   }
 
   // PASSWORD RECOVERY
@@ -85,7 +240,7 @@
 
     try {
       const { error } = await client.auth.resetPasswordForEmail(email, {
-        redirectTo: "https://leydiluxe.netlify.app/admin/reset-password.html",
+        redirectTo: "https://axshad-7.github.io/LEYDI-LUXE-/admin/reset-password.html",
       });
 
       if (error) throw error;
@@ -97,7 +252,7 @@
     }
   });
 
- function showLogin() {
+  function showLogin() {
     loginSection.hidden = false;
     dashboardSection.hidden = true;
   }
@@ -184,7 +339,8 @@
       productList.innerHTML = "<p>No products in this category.</p>";
       return;
     }
-productList.innerHTML = filteredProducts
+
+    productList.innerHTML = filteredProducts
       .map((product) => {
         let imageURL = "";
 
@@ -307,8 +463,7 @@ productList.innerHTML = filteredProducts
           placeholder="Enter product name"
         />
 
-
-            <label for="productCode">Product Code</label>
+        <label for="productCode">Product Code</label>
         <input
           type="text"
           id="productCode"
@@ -697,7 +852,7 @@ productList.innerHTML = filteredProducts
         return;
       }
 
-    deleteButton.disabled = true;
+      deleteButton.disabled = true;
       deleteButton.textContent = "Deleting...";
 
       const { data: product, error: fetchError } = await client
