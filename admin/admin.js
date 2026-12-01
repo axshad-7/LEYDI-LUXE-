@@ -372,12 +372,28 @@
           value="${product ? escapeHTML(product.stock_quantity) : "0"}"
         />
 
-        <label for="productImage">Product Image</label>
-        <input
-          type="file"
-          id="productImage"
-          accept="image/jpeg,image/png,image/webp"
-        />
+        <label for="productImage">Main Product Image</label>
+<input
+  type="file"
+  id="productImage"
+  accept="image/jpeg,image/png,image/webp"
+/>
+
+${
+  product?.image_path
+    ? "<p>Leave empty to keep the current main image.</p>"
+    : ""
+}
+
+<label for="productGalleryImages">Additional Product Images</label>
+<input
+  type="file"
+  id="productGalleryImages"
+  accept="image/jpeg,image/png,image/webp"
+  multiple
+/>
+
+<p>Upload up to 4 additional images. Maximum 5 images per product, including the main image.</p>
 
         ${
           product?.image_path
@@ -489,7 +505,8 @@
     saveButton.textContent = existingProduct ? "Updating..." : "Saving...";
 
     let uploadedImagePath = null;
-
+    let uploadedGalleryPaths = [];
+    let productSaved = false;
     try {
       const name = document.getElementById("productName").value.trim();
       const code = document.getElementById("productCode").value.trim();
@@ -506,6 +523,28 @@
         originalPriceInput === "" ? null : Number(originalPriceInput);
       const stock = Number(document.getElementById("productStock").value);
       const imageFile = document.getElementById("productImage").files[0];
+      const galleryFiles = Array.from(
+        document.getElementById("productGalleryImages").files,
+      );
+
+      if (galleryFiles.length > 4) {
+        throw new Error("You can upload a maximum of 4 additional images.");
+      }
+
+      if (existingProduct && galleryFiles.length > 0) {
+        const { count, error } = await client
+          .from("product_images")
+          .select("*", { count: "exact", head: true })
+          .eq("product_id", existingProduct.id);
+
+        if (error) throw error;
+
+        if ((count || 0) + galleryFiles.length > 4) {
+          throw new Error(
+            `This product already has ${count} additional images. You can add only ${4 - count} more.`,
+          );
+        }
+      }
       const isActive = true;
       if (!name || !code || !category) {
         throw new Error("Please complete all required fields.");
@@ -546,8 +585,9 @@
         productData.image_path = uploadedImagePath;
       }
 
+      let savedProductId;
+
       if (existingProduct) {
-        // UPDATE EXISTING PRODUCT
         const { error } = await client
           .from("products")
           .update(productData)
@@ -555,29 +595,53 @@
 
         if (error) throw error;
 
-        // REMOVE OLD IMAGE ONLY AFTER SUCCESSFUL UPDATE
+        savedProductId = existingProduct.id;
+        productSaved = true;
+
         if (uploadedImagePath && existingProduct.image_path) {
           const { error: imageError } = await client.storage
             .from(BUCKET_NAME)
             .remove([existingProduct.image_path]);
 
           if (imageError) {
-            showProductMessage(
-              "Product updated, but the previous image could not be removed.",
-            );
+            console.error("Previous image cleanup failed:", imageError);
           }
         }
-
-        showProductMessage("Product updated successfully.");
       } else {
-        // INSERT NEW PRODUCT
         productData.image_path = uploadedImagePath;
 
-        const { error } = await client.from("products").insert(productData);
+        const { data, error } = await client
+          .from("products")
+          .insert(productData)
+          .select("id")
+          .single();
 
         if (error) throw error;
 
-        showProductMessage("Product added successfully.");
+        savedProductId = data.id;
+        productSaved = true;
+      }
+
+      // UPLOAD ADDITIONAL GALLERY IMAGES
+      if (galleryFiles.length > 0) {
+        const galleryRecords = [];
+
+        for (const file of galleryFiles) {
+          const imagePath = await uploadProductImage(file);
+          uploadedGalleryPaths.push(imagePath);
+
+          galleryRecords.push({
+            product_id: savedProductId,
+            image_path: imagePath,
+            sort_order: galleryRecords.length + 1,
+          });
+        }
+
+        const { error: galleryError } = await client
+          .from("product_images")
+          .insert(galleryRecords);
+
+        if (galleryError) throw galleryError;
       }
 
       closeProductForm();
@@ -589,24 +653,23 @@
           : "Product added successfully.",
       );
     } catch (error) {
-      // CLEAN UP NEW IMAGE IF DATABASE OPERATION FAILED
-      if (uploadedImagePath) {
+      // CLEAN UP NEW IMAGES IF NECESSARY
+      if (uploadedGalleryPaths.length > 0) {
+        await client.storage.from(BUCKET_NAME).remove(uploadedGalleryPaths);
+      }
+
+      if (uploadedImagePath && !productSaved) {
         await client.storage.from(BUCKET_NAME).remove([uploadedImagePath]);
       }
 
       formMessage.textContent = error.message;
     } finally {
-      const button = document.getElementById("saveProductButton");
-
-      if (button) {
-        button.disabled = false;
-        button.textContent = existingProduct
-          ? "Update Product"
-          : "Save Product";
-      }
+      saveButton.disabled = false;
+      saveButton.textContent = existingProduct
+        ? "Update Product"
+        : "Save Product";
     }
   }
-
   // EDIT AND DELETE PRODUCT ACTIONS
   productList.addEventListener("click", async (event) => {
     const editButton = event.target.closest("[data-edit-id]");

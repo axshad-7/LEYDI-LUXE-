@@ -2309,3 +2309,78 @@ section {
   fill: none;
   flex-shrink: 0;
 }
+/* PRODUCT DETAIL PAGE LINKS */
+
+.product-detail-link {
+  display: block;
+  width: 100%;
+  height: 100%;
+  color: inherit;
+  text-decoration: none;
+}
+
+.product-detail-name-link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.product-detail-name-link:hover .product-name {
+  color: var(--gold);
+}
+
+/* WISHLIST HEART: PRODUCT CARDS */
+
+.product-media {
+  position: relative;
+}
+
+.product-media .wishlist-heart {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 5;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 36px;
+  height: 36px;
+  padding: 0;
+
+  border: 1px solid rgba(176, 141, 87, 0.25);
+  border-radius: 50%;
+
+  background: rgba(255, 255, 255, 0.92);
+  color: #422510;
+
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+.product-media .wishlist-heart svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.product-media .wishlist-heart.active {
+  background: #fff;
+  color: #a33b42;
+}
+
+.product-media .wishlist-heart.active svg {
+  fill: #a33b42;
+  stroke: #a33b42;
+}
+
+.product-media .wishlist-heart:hover {
+  transform: scale(1.06);
+}

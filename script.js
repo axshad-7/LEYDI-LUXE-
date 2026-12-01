@@ -644,15 +644,25 @@ function renderProducts() {
   grid.innerHTML = list
     .map(
       (p, i) => `
-  <article class="product-card${p.inStock === false ? " is-sold-out" : ""} reveal" style="transition-delay:${(i % 6) * 60}ms">
+  <article
+  class="product-card${p.inStock === false ? " is-sold-out" : ""} reveal"
+  data-product-id="${p.id}"
+  style="transition-delay:${(i % 6) * 60}ms"
+>
      <div class="product-media">
-${
-  p.image
-    ? `<img src="${p.image}" alt="${p.name}" loading="lazy" crossorigin="anonymous"
-         onload="window.autoTrimTransparentImage(this)"
-         onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'product-media-fallback',innerHTML:(window.ICONS && window.ICONS['${p.icon}']) || ''}))">`
-    : `<div class="product-media-fallback">${ICONS[p.icon] || ""}</div>`
-}
+  <a
+    href="product.html?id=${encodeURIComponent(p.id)}"
+    class="product-detail-link"
+    aria-label="View ${p.name} details"
+  >
+    ${
+      p.image
+        ? `<img src="${p.image}" alt="${p.name}" loading="lazy" crossorigin="anonymous"
+             onload="window.autoTrimTransparentImage(this)"
+             onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'product-media-fallback',innerHTML:(window.ICONS && window.ICONS['${p.icon}']) || ''}))">`
+        : `<div class="product-media-fallback">${ICONS[p.icon] || ""}</div>`
+    }
+  </a>
   <button type="button"
     class="wishlist-heart${isWishlisted(p) ? " active" : ""}"
     data-key="${cartKey(p)}"
@@ -662,7 +672,12 @@ ${
   </button>
 </div>
      <div class="product-body">
-        <h3 class="product-name">${p.name}</h3>
+        <a
+  href="product.html?id=${encodeURIComponent(p.id)}"
+  class="product-detail-name-link"
+>
+  <h3 class="product-name">${p.name}</h3>
+</a>
         <div class="product-price-row">
           <span class="product-price">${p.price}</span>
           ${p.originalPrice ? `<span class="product-price-original">${p.originalPrice}</span>` : ""}
@@ -1263,28 +1278,30 @@ async function loadProductsFromSupabase() {
   console.log("Products loaded from Supabase:", PRODUCTS.length);
 }
 /* ---------- INIT --------------------------------------------------------*/
-document.addEventListener("DOMContentLoaded", async () => {
-  try {
-    await loadProductsFromSupabase();
+if (document.getElementById("productGrid")) {
+  document.addEventListener("DOMContentLoaded", async () => {
+    try {
+      await loadProductsFromSupabase();
 
-    loadWishlist();
-    renderCategories();
-    renderFilters();
-    renderProducts();
-    initStickyHeader();
-    initMobileNav();
-    initStaticContactLinks();
-    initViewToggle();
-    initFilterDrawer();
-    initSearch();
-    initCart();
-    initWishlist();
-    updateFilterBadges();
-    updateLiveCount();
-    observeReveals();
+      loadWishlist();
+      renderCategories();
+      renderFilters();
+      renderProducts();
+      initStickyHeader();
+      initMobileNav();
+      initStaticContactLinks();
+      initViewToggle();
+      initFilterDrawer();
+      initSearch();
+      initCart();
+      initWishlist();
+      updateFilterBadges();
+      updateLiveCount();
+      observeReveals();
 
-    document.getElementById("year").textContent = new Date().getFullYear();
-  } catch (error) {
-    console.error("Website initialization failed:", error);
-  }
-});
+      document.getElementById("year").textContent = new Date().getFullYear();
+    } catch (error) {
+      console.error("Website initialization failed:", error);
+    }
+  });
+}
