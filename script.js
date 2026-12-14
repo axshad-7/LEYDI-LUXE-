@@ -637,6 +637,543 @@ function normalizeCategory(value) {
     .replace(/s$/, ""); // treat "necklaces" and "necklace" as the same key
 }
 
+/* ---------- PRODUCT PHOTO GALLERY ---------------------------------------*/
+function productImgTag(p, src, lazy = true) {
+  return `<img src="${src}" alt="${p.name}" ${lazy ? 'loading="lazy"' : ""} crossorigin="anonymous"
+         onload="window.autoTrimTransparentImage(this)"
+         onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'product-media-fallback',innerHTML:(window.ICONS && window.ICONS['${p.icon}']) || ''}))">`;
+}
+
+function productMediaHTML(p) {
+  const images = Array.isArray(p.images) ? p.images : [];
+
+  if (images.length > 1) {
+    return `
+    <div class="gallery-track" data-gallery>
+      ${images.map((src) => `<div class="gallery-slide">${productImgTag(p, src)}</div>`).join("")}
+    </div>
+    <button type="button" class="gallery-btn gallery-prev" data-gallery-dir="-1" aria-label="Previous photo">&#8249;</button>
+    <button type="button" class="gallery-btn gallery-next" data-gallery-dir="1" aria-label="Next photo">&#8250;</button>
+   <div class="gallery-dots">
+  ${images
+    .map(
+      (_, i) => `
+    <button
+      type="button"
+      class="gallery-dot${i === 0 ? " on" : ""}"
+      data-gallery-index="${i}"
+      aria-label="View photo ${i + 1}"
+      aria-current="${i === 0 ? "true" : "false"}"
+    ></button>
+  `,
+    )
+    .join("")}
+</div>`;
+  }
+
+  return p.image
+    ? productImgTag(p, p.image)
+    : `<div class="product-media-fallback">${ICONS[p.icon] || ""}</div>`;
+}
+
+function initProductGallery() {
+  const grid = document.getElementById("productGrid");
+
+  // Prev / next buttons
+  grid.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-gallery-dir]");
+    if (!btn) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const track = btn.closest(".product-media").querySelector("[data-gallery]");
+    track.scrollBy({
+      left: Number(btn.dataset.galleryDir) * track.clientWidth,
+      behavior: "smooth",
+    });
+  });
+
+  // Keep active pagination dot synchronized with the displayed image
+  grid.addEventListener(
+    "scroll",
+    (e) => {
+      const track = e.target;
+      if (!track.matches || !track.matches("[data-gallery]")) return;
+
+      const total = track.children.length;
+      if (!total || !track.clientWidth) return;
+
+      const index = Math.min(
+        total - 1,
+        Math.max(0, Math.round(track.scrollLeft / track.clientWidth)),
+      );
+
+      const media = track.closest(".product-media");
+
+      media
+        .querySelectorAll(".gallery-dot")
+        .forEach((dot, i) => dot.classList.toggle("on", i === index));
+    },
+    true,
+  );
+}
+
+/* ---------- PRODUCT PAGE (full screen, like Flipkart / Amazon) ------------*/
+function initProductModal() {
+  const esc = (v) =>
+    String(v ?? "").replace(
+      /[&<>"']/g,
+      (c) =>
+        ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;",
+        })[c],
+    );
+
+  const overlay = document.createElement("div");
+  overlay.className = "pm-overlay";
+  overlay.id = "productModal";
+  overlay.setAttribute("role", "dialog");
+  overlay.setAttribute("aria-modal", "true");
+  overlay.setAttribute("aria-label", "Product details");
+  overlay.innerHTML = `
+    <div class="pm-sheet">
+      <div class="pm-bar">
+        <button type="button" class="pm-close" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <span class="pm-bar-title" id="pmBarTitle"></span>
+      </div>
+      <div class="pm-content" id="pmContent"></div>
+      <div class="pm-foot" id="pmFoot"></div>
+    </div>`;
+  document.body.appendChild(overlay);
+
+  const content = overlay.querySelector("#pmContent");
+  const foot = overlay.querySelector("#pmFoot");
+  const barTitle = overlay.querySelector("#pmBarTitle");
+  const closeBtn = overlay.querySelector(".pm-close");
+
+  let current = null;
+  let isOpen = false;
+  let pushed = false;
+  let index = 0;
+  let zoomed = false;
+  let stage = null;
+  let track = null;
+  let pickedRating = 0;
+
+  const ICON_CART = `<svg class="icon" viewBox="0 0 24 24"><path d="M3 4h2l2.4 12.4a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 2-1.6L21 8H6"/><circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg>`;
+  const ICON_HEART = `<svg viewBox="0 0 24 24"><path d="M12 20.5s-7-4.35-9.5-9A5.5 5.5 0 0 1 12 6.5a5.5 5.5 0 0 1 9.5 5c-2.5 4.65-9.5 9-9.5 9z"/></svg>`;
+
+  function imagesOf(p) {
+    if (Array.isArray(p.images) && p.images.length) return p.images;
+    return p.image ? [p.image] : [];
+  }
+
+  // Other products of the store: same category first, in-stock first
+  function suggestionsOf(p) {
+    const key = cartKey(p);
+    const inStockFirst = (a, b) =>
+      (b.inStock !== false) - (a.inStock !== false);
+    const others = PRODUCTS.filter((x) => cartKey(x) !== key);
+    const same = others
+      .filter((x) => x.category === p.category)
+      .sort(inStockFirst);
+    const rest = others
+      .filter((x) => x.category !== p.category)
+      .sort(inStockFirst);
+    return [...same, ...rest].slice(0, 8);
+  }
+
+  function render(p) {
+    const imgs = imagesOf(p);
+    const key = cartKey(p);
+    const soldOut = p.inStock === false;
+    const multi = imgs.length > 1;
+    const sugg = suggestionsOf(p);
+
+    const stageHTML = imgs.length
+      ? `
+      <div class="pm-stage" id="pmStage">
+        <div class="pm-track" id="pmTrack">
+          ${imgs
+            .map(
+              (src) =>
+                `<div class="pm-slide"><img src="${esc(src)}" alt="${esc(p.name)}" draggable="false"></div>`,
+            )
+            .join("")}
+        </div>
+        <button type="button" class="wishlist-heart${isWishlisted(p) ? " active" : ""}" data-key="${esc(key)}" aria-label="Wishlist" aria-pressed="${isWishlisted(p)}">${ICON_HEART}</button>
+        ${
+          multi
+            ? `<button type="button" class="pm-nav pm-prev" data-pm-dir="-1" aria-label="Previous photo">&#8249;</button>
+               <button type="button" class="pm-nav pm-next" data-pm-dir="1" aria-label="Next photo">&#8250;</button>
+               <span class="pm-counter" id="pmCounter">1/${imgs.length}</span>`
+            : ""
+        }
+        <span class="pm-hint" id="pmHint">Tap photo to zoom</span>
+      </div>
+      ${
+        multi
+          ? `<div class="pm-thumbs" id="pmThumbs">${imgs
+              .map(
+                (src, i) =>
+                  `<button type="button" class="pm-thumb${i === 0 ? " on" : ""}" data-pm-thumb="${i}" aria-label="Photo ${i + 1}"><img src="${esc(src)}" alt="" draggable="false"></button>`,
+              )
+              .join("")}</div>`
+          : ""
+      }`
+      : `<div class="pm-stage pm-noimg"><div class="product-media-fallback">${ICONS[p.icon] || ""}</div>
+           <button type="button" class="wishlist-heart${isWishlisted(p) ? " active" : ""}" data-key="${esc(key)}" aria-label="Wishlist">${ICON_HEART}</button></div>`;
+
+    barTitle.textContent = p.name || "";
+
+    content.innerHTML = `
+      <div class="pm-page">
+        <div class="pm-gallery">${stageHTML}</div>
+        <div class="pm-info">
+          <p class="pm-category">${esc(capitalize(p.category || ""))}</p>
+          <h2 class="pm-name">${esc(p.name)}</h2>
+          <div class="pm-price-row">
+            <span class="pm-price">${esc(p.price)}</span>
+            ${p.originalPrice ? `<span class="pm-price-original">${esc(p.originalPrice)}</span>` : ""}
+            ${p.discountPercent ? `<span class="pm-off">${esc(p.discountPercent)}% off</span>` : ""}
+          </div>
+          ${p.desc ? `<p class="pm-desc">${esc(p.desc)}</p>` : ""}
+        </div>
+
+        <section class="pm-reviews" aria-label="Ratings">
+          <h3 class="pm-rv-title">Ratings</h3>
+          <div id="pmRvSummary"><p class="pm-rv-note">Loading ratings…</p></div>
+          <div class="pm-rv-form" id="pmRvForm">
+            <h4 class="pm-rv-formtitle">Rate this product</h4>
+            <div class="pm-rv-pick" role="radiogroup" aria-label="Your rating">
+              ${[1, 2, 3, 4, 5].map((n) => `<button type="button" class="pm-star-btn" data-pm-star="${n}" aria-label="${n} star${n > 1 ? "s" : ""}">&#9733;</button>`).join("")}
+            </div>
+            <button type="button" class="pm-rv-submit" data-pm-submit>Submit rating</button>
+            <p class="pm-rv-msg" id="pmRvMsg" aria-live="polite"></p>
+          </div>
+        </section>
+
+        ${
+          sugg.length
+            ? `<section class="pm-suggest" aria-label="You may also like">
+          <h3 class="pm-sg-title">You may also like</h3>
+          <div class="pm-sg-grid">
+            ${sugg
+              .map((x) => {
+                const im = imagesOf(x)[0];
+                return `<button type="button" class="pm-sg" data-pm-sug="${esc(cartKey(x))}">
+                  <span class="pm-sg-img">${im ? `<img src="${esc(im)}" alt="${esc(x.name)}" loading="lazy" draggable="false" onerror="this.remove()">` : ""}</span>
+                  <span class="pm-sg-name">${esc(x.name)}</span>
+                  <span class="pm-sg-price">${esc(x.price)}${x.originalPrice ? ` <s>${esc(x.originalPrice)}</s>` : ""}</span>
+                </button>`;
+              })
+              .join("")}
+          </div>
+        </section>`
+            : ""
+        }
+      </div>`;
+
+    foot.innerHTML = soldOut
+      ? `<span class="btn-add-cart is-disabled" aria-disabled="true">Sold Out</span>`
+      : `<button type="button" class="btn-add-cart${isInCart(key) ? " is-added" : ""}" data-key="${esc(key)}">${isInCart(key) ? "Added to Cart" : `${ICON_CART} Add to Cart`}</button>`;
+
+    pickedRating = 0;
+    stage = content.querySelector("#pmStage");
+    track = content.querySelector("#pmTrack");
+    index = 0;
+    zoomed = false;
+    if (track) track.addEventListener("scroll", onScroll, { passive: true });
+    loadRatings(p);
+  }
+
+  /* ---------- Ratings (stars only) ---------- */
+  function starsHTML(avg) {
+    const pct = Math.max(0, Math.min(100, (avg / 5) * 100));
+    return `<span class="pm-stars" style="--pct:${pct}%" aria-label="${avg.toFixed(1)} out of 5"></span>`;
+  }
+
+  function renderRatings(list) {
+    const summary = content.querySelector("#pmRvSummary");
+    if (!summary) return;
+
+    if (!list.length) {
+      summary.innerHTML = `<p class="pm-rv-note">No ratings yet. Be the first to rate this product!</p>`;
+      return;
+    }
+
+    const total = list.length;
+    const avg = list.reduce((sum, r) => sum + r.rating, 0) / total;
+    const counts = [5, 4, 3, 2, 1].map(
+      (n) => list.filter((r) => r.rating === n).length,
+    );
+
+    summary.innerHTML = `
+      <div class="pm-rv-sum">
+        <div class="pm-rv-avg">
+          <span class="pm-rv-avgnum">${avg.toFixed(1)}</span>
+          ${starsHTML(avg)}
+          <span class="pm-rv-count">${total} rating${total > 1 ? "s" : ""}</span>
+        </div>
+        <div class="pm-rv-bars">
+          ${[5, 4, 3, 2, 1]
+            .map(
+              (n, i) => `
+            <div class="pm-rv-bar"><span>${n}&#9733;</span>
+              <div class="pm-rv-track"><div class="pm-rv-fill" style="width:${(counts[i] / total) * 100}%"></div></div>
+              <span>${counts[i]}</span></div>`,
+            )
+            .join("")}
+        </div>
+      </div>`;
+  }
+
+  async function loadRatings(p) {
+    const id = String(p.id);
+    try {
+      const { data, error } = await window.supabaseClient
+        .from("reviews")
+        .select("rating")
+        .eq("product_id", id)
+        .limit(1000);
+      if (error) throw error;
+      if (!current || String(current.id) !== id) return; // another product opened meanwhile
+      renderRatings(data || []);
+    } catch (err) {
+      console.error("Failed to load ratings:", err);
+      const summary = content.querySelector("#pmRvSummary");
+      const form = content.querySelector("#pmRvForm");
+      if (summary)
+        summary.innerHTML = `<p class="pm-rv-note">Ratings are not available right now.</p>`;
+      if (form) form.style.display = "none";
+    }
+  }
+
+  function setPicked(n) {
+    pickedRating = n;
+    content.querySelectorAll(".pm-star-btn").forEach((b) => {
+      b.classList.toggle("on", Number(b.dataset.pmStar) <= n);
+    });
+  }
+
+  async function submitRating() {
+    if (!current) return;
+    const msg = content.querySelector("#pmRvMsg");
+    const btn = content.querySelector("[data-pm-submit]");
+    const say = (t, ok) => {
+      msg.textContent = t;
+      msg.className = "pm-rv-msg" + (ok ? " ok" : " err");
+    };
+    const id = String(current.id);
+
+    if (!pickedRating) return say("Please tap the stars to give a rating.");
+
+    const guardKey = `ll_reviewed_${id}`;
+    try {
+      if (localStorage.getItem(guardKey))
+        return say("You have already rated this product. Thank you!", true);
+    } catch (_) {}
+
+    btn.disabled = true;
+    btn.textContent = "Submitting…";
+    try {
+      const { error } = await window.supabaseClient.from("reviews").insert({
+        product_id: id,
+        name: "Customer",
+        rating: pickedRating,
+        comment: null,
+      });
+      if (error) throw error;
+      try {
+        localStorage.setItem(guardKey, "1");
+      } catch (_) {}
+      say("Thank you! Your rating has been added.", true);
+      setPicked(0);
+      loadRatings(current);
+    } catch (err) {
+      console.error("Rating failed:", err);
+      say("Sorry, we could not save your rating. Please try again.");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Submit rating";
+    }
+  }
+
+  /* ---------- Gallery + zoom ---------- */
+  function onScroll() {
+    if (zoomed) return;
+    const total = track.children.length;
+    const i = Math.min(
+      total - 1,
+      Math.max(0, Math.round(track.scrollLeft / track.clientWidth)),
+    );
+    if (i === index) return;
+    index = i;
+    updateIndicators();
+  }
+
+  function updateIndicators() {
+    const total = track ? track.children.length : 0;
+    const counter = content.querySelector("#pmCounter");
+    if (counter) counter.textContent = `${index + 1}/${total}`;
+    content.querySelectorAll(".pm-thumb").forEach((t, i) => {
+      t.classList.toggle("on", i === index);
+      if (i === index) {
+        const wrap = t.parentElement;
+        wrap.scrollTo({
+          left: t.offsetLeft - wrap.clientWidth / 2 + t.clientWidth / 2,
+          behavior: "smooth",
+        });
+      }
+    });
+  }
+
+  function goTo(i) {
+    if (!track) return;
+    const total = track.children.length;
+    const next = (i + total) % total;
+    if (zoomed) setZoom(false);
+    track.scrollTo({ left: next * track.clientWidth, behavior: "smooth" });
+  }
+
+  function setOrigin(img, slide, x, y) {
+    const r = slide.getBoundingClientRect();
+    const px = Math.min(100, Math.max(0, ((x - r.left) / r.width) * 100));
+    const py = Math.min(100, Math.max(0, ((y - r.top) / r.height) * 100));
+    img.style.transformOrigin = `${px}% ${py}%`;
+  }
+
+  function setZoom(on, x, y) {
+    if (!track || !stage) return;
+    zoomed = on;
+    stage.classList.toggle("zoomed", on);
+    const slide = track.children[index];
+    const img = slide && slide.querySelector("img");
+    if (!img) return;
+    if (on) {
+      const r = slide.getBoundingClientRect();
+      setOrigin(
+        img,
+        slide,
+        x ?? r.left + r.width / 2,
+        y ?? r.top + r.height / 2,
+      );
+      img.style.transform = "scale(2.4)";
+    } else {
+      img.style.transform = "";
+      img.style.transformOrigin = "";
+    }
+    const hint = content.querySelector("#pmHint");
+    if (hint) hint.style.opacity = on ? "0" : "";
+  }
+
+  /* ---------- Open / close ---------- */
+  function open(p) {
+    current = p;
+    render(p);
+    isOpen = true;
+    overlay.classList.add("open");
+    document.body.classList.add("pm-lock");
+    content.scrollTo({ top: 0 });
+    if (!pushed) {
+      history.pushState({ pm: true }, "");
+      pushed = true;
+    }
+    setTimeout(() => closeBtn.focus({ preventScroll: true }), 50);
+  }
+
+  function close(fromPop) {
+    if (!isOpen) return;
+    isOpen = false;
+    setZoom(false);
+    overlay.classList.remove("open");
+    document.body.classList.remove("pm-lock");
+    current = null;
+    if (pushed && !fromPop) {
+      pushed = false;
+      history.back();
+    } else {
+      pushed = false;
+    }
+  }
+
+  // Product cards navigate to the dedicated product detail page.
+  // The full-screen modal is no longer opened from product cards.
+
+  // Clicks inside the product page
+  overlay.addEventListener("click", (e) => {
+    if (e.target.closest(".pm-close")) return close();
+
+    const sug = e.target.closest("[data-pm-sug]");
+    if (sug) {
+      const p = PRODUCTS.find((x) => cartKey(x) === sug.dataset.pmSug);
+      if (p) open(p);
+      return;
+    }
+
+    const dirBtn = e.target.closest("[data-pm-dir]");
+    if (dirBtn) return goTo(index + Number(dirBtn.dataset.pmDir));
+
+    const thumb = e.target.closest("[data-pm-thumb]");
+    if (thumb) return goTo(Number(thumb.dataset.pmThumb));
+
+    const star = e.target.closest("[data-pm-star]");
+    if (star) return setPicked(Number(star.dataset.pmStar));
+
+    if (e.target.closest("[data-pm-submit]")) return submitRating();
+
+    const heart = e.target.closest(".wishlist-heart");
+    if (heart) {
+      if (current) toggleWishlist(current);
+      return;
+    }
+
+    const cartBtn = e.target.closest(".btn-add-cart");
+    if (cartBtn) {
+      if (
+        current &&
+        !cartBtn.classList.contains("is-disabled") &&
+        !cartBtn.classList.contains("is-added")
+      )
+        addToCart(current);
+      return;
+    }
+
+    // Tap on the photo -> zoom in / out
+    const slide = e.target.closest(".pm-slide");
+    if (slide) {
+      if (zoomed) setZoom(false);
+      else setZoom(true, e.clientX, e.clientY);
+    }
+  });
+
+  // While zoomed, moving the pointer / finger pans the photo
+  function pan(e) {
+    if (!zoomed || !track) return;
+    const slide = track.children[index];
+    const img = slide && slide.querySelector("img");
+    if (img) setOrigin(img, slide, e.clientX, e.clientY);
+  }
+  overlay.addEventListener("pointermove", (e) => {
+    if (e.pointerType === "mouse" || e.buttons) pan(e);
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (!isOpen) return;
+    if (e.key === "Escape") close();
+    else if (e.key === "ArrowRight") goTo(index + 1);
+    else if (e.key === "ArrowLeft") goTo(index - 1);
+  });
+
+  // Phone Back button closes the product page instead of leaving the site
+  window.addEventListener("popstate", () => {
+    if (isOpen) close(true);
+  });
+}
+
 function renderProducts() {
   const grid = document.getElementById("productGrid");
   const list = getFilteredProducts();
@@ -645,24 +1182,13 @@ function renderProducts() {
     .map(
       (p, i) => `
   <article
-  class="product-card${p.inStock === false ? " is-sold-out" : ""} reveal"
-  data-product-id="${p.id}"
-  style="transition-delay:${(i % 6) * 60}ms"
->
-     <div class="product-media">
-  <a
-    href="product.html?id=${encodeURIComponent(p.id)}"
-    class="product-detail-link"
-    aria-label="View ${p.name} details"
+    class="product-card${p.inStock === false ? " is-sold-out" : ""} reveal"
+    data-product-id="${p.id}"
+    data-key="${cartKey(p)}"
+    style="transition-delay:${(i % 6) * 60}ms"
   >
-    ${
-      p.image
-        ? `<img src="${p.image}" alt="${p.name}" loading="lazy" crossorigin="anonymous"
-             onload="window.autoTrimTransparentImage(this)"
-             onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'product-media-fallback',innerHTML:(window.ICONS && window.ICONS['${p.icon}']) || ''}))">`
-        : `<div class="product-media-fallback">${ICONS[p.icon] || ""}</div>`
-    }
-  </a>
+    <div class="product-media">
+      ${productMediaHTML(p)}
   <button type="button"
     class="wishlist-heart${isWishlisted(p) ? " active" : ""}"
     data-key="${cartKey(p)}"
@@ -1238,13 +1764,20 @@ async function loadProductsFromSupabase() {
   PRODUCTS = data.map((product) => {
     let image = product.image_url || "";
 
-    if (product.image_path) {
-      const { data: imageData } = window.supabaseClient.storage
-        .from("product-images")
-        .getPublicUrl(product.image_path);
+    const photoPaths =
+      Array.isArray(product.image_paths) && product.image_paths.length
+        ? product.image_paths
+        : product.image_path
+          ? [product.image_path]
+          : [];
 
-      image = imageData.publicUrl;
-    }
+    const images = photoPaths.map(
+      (path) =>
+        window.supabaseClient.storage.from("product-images").getPublicUrl(path)
+          .data.publicUrl,
+    );
+
+    if (images.length) image = images[0];
 
     return {
       id: product.id,
@@ -1253,6 +1786,8 @@ async function loadProductsFromSupabase() {
       code: product.code,
       icon: product.category,
       image,
+      images,
+      photoCount: images.length,
       loading: "lazy",
       desc: product.description || "",
       price: `₹${Number(product.price).toLocaleString("en-IN")}`,
@@ -1287,6 +1822,8 @@ if (document.getElementById("productGrid")) {
       renderCategories();
       renderFilters();
       renderProducts();
+      initProductGallery();
+      initProductModal();
       initStickyHeader();
       initMobileNav();
       initStaticContactLinks();

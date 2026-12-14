@@ -17,9 +17,43 @@
   const productMessage = document.getElementById("productMessage");
 
   const BUCKET_NAME = "product-images";
+  const MAX_PRODUCT_IMAGES = 5;
 
-  let editingProductId = null;
-  let selectedCategory = "All Pieces";
+  // Returns every photo path of a product (supports old single-image products)
+  function getProductImagePaths(product) {
+    if (Array.isArray(product?.image_paths) && product.image_paths.length) {
+      return product.image_paths;
+    }
+    return product?.image_path ? [product.image_path] : [];
+  }
+  function getPublicImageUrl(path) {
+    if (!path) return "";
+
+    const { data } = client.storage.from(BUCKET_NAME).getPublicUrl(path);
+
+    return data.publicUrl;
+  }
+
+let editingProductId = null;
+let selectedCategory = "All Pieces";
+let removedExistingImagePaths = [];
+
+  // IMAGE CROPPER STATE
+  const CROP_WIDTH = 1200;
+  const CROP_HEIGHT = 1260; // Matches the storefront product-media ratio: 1 / 1.05
+  let pendingMainFile = null;
+  let pendingGalleryFiles = [];
+  let croppedMainImage = null;
+  let croppedGalleryImages = [];
+  let cropJobs = [];
+  let cropImage = null;
+  let cropObjectUrl = null;
+  let cropBaseScale = 1;
+  let cropZoom = 1;
+  let cropPanX = 0;
+  let cropPanY = 0;
+  let cropDragging = false;
+  let cropLastPointer = null;
 
   // ESCAPE DATABASE TEXT
   function escapeHTML(value) {
@@ -40,6 +74,162 @@
     productMessage.textContent = message;
   }
 
+  /* =========================================
+   RATINGS (customer star ratings)
+========================================= */
+
+  function ratingStars(n) {
+    return "\u2605".repeat(n) + "\u2606".repeat(5 - n);
+  }
+
+  function showRatingMessage(message) {
+    const el = document.getElementById("ratingMessage");
+    if (el) el.textContent = message || "";
+  }
+
+  async function loadRatings() {
+    const summaryEl = document.getElementById("ratingSummary");
+    const listEl = document.getElementById("ratingList");
+    if (!summaryEl || !listEl) return;
+
+    listEl.innerHTML = "<p>Loading ratings...</p>";
+    summaryEl.innerHTML = "";
+    showRatingMessage("");
+
+    const [reviewsRes, productsRes] = await Promise.all([
+      client
+        .from("reviews")
+        .select("id, product_id, rating, comment, is_approved, created_at")
+        .order("created_at", { ascending: false })
+        .limit(1000),
+      client.from("products").select("id, name"),
+    ]);
+
+    if (reviewsRes.error) {
+      listEl.innerHTML = "<p>Could not load ratings.</p>";
+      showRatingMessage("Ratings error: " + reviewsRes.error.message);
+      return;
+    }
+
+    const names = {};
+    (productsRes.data || []).forEach((p) => {
+      names[String(p.id)] = p.name;
+    });
+
+    const all = reviewsRes.data || [];
+
+    if (!all.length) {
+      listEl.innerHTML = "<p>No ratings yet.</p>";
+      return;
+    }
+
+    // Average per product (visible ratings only - same as the website)
+    const groups = {};
+    all
+      .filter((r) => r.is_approved)
+      .forEach((r) => {
+        const g = (groups[r.product_id] ||= { count: 0, sum: 0 });
+        g.count += 1;
+        g.sum += r.rating;
+      });
+
+    const rows = Object.entries(groups).sort((a, b) => b[1].count - a[1].count);
+
+    summaryEl.innerHTML = rows.length
+      ? rows
+          .map(([pid, g]) => {
+            const avg = g.sum / g.count;
+            return `
+        <div class="rating-row">
+          <div>
+            <strong>${escapeHTML(names[pid] || "Deleted product")}</strong>
+            <div class="rating-meta">${g.count} rating${g.count > 1 ? "s" : ""}</div>
+          </div>
+          <div class="rating-avg">
+            <span class="rating-stars">${ratingStars(Math.round(avg))}</span>
+            <strong>${avg.toFixed(1)}</strong>
+          </div>
+        </div>`;
+          })
+          .join("")
+      : "<p>No visible ratings.</p>";
+
+    listEl.innerHTML = all
+      .slice(0, 100)
+      .map((r) => {
+        const date = new Date(r.created_at).toLocaleString("en-IN", {
+          day: "numeric",
+          month: "short",
+          year: "numeric",
+          hour: "numeric",
+          minute: "2-digit",
+        });
+        return `
+        <div class="rating-row">
+          <div class="rating-main">
+            <strong>${escapeHTML(names[r.product_id] || "Deleted product")}</strong>
+            <div>
+              <span class="rating-stars">${ratingStars(r.rating)}</span>
+              <span class="rating-badge ${r.is_approved ? "visible" : "hidden"}">${r.is_approved ? "Visible" : "Hidden"}</span>
+            </div>
+            <div class="rating-meta">${escapeHTML(date)}</div>
+            ${r.comment ? `<div class="rating-comment">${escapeHTML(r.comment)}</div>` : ""}
+          </div>
+          <div class="rating-actions">
+            <button type="button" class="rating-btn" data-rating-action="toggle" data-id="${escapeHTML(r.id)}" data-visible="${r.is_approved}">${r.is_approved ? "Hide" : "Show"}</button>
+            <button type="button" class="rating-btn danger" data-rating-action="delete" data-id="${escapeHTML(r.id)}">Delete</button>
+          </div>
+        </div>`;
+      })
+      .join("");
+  }
+
+  document
+    .getElementById("ratingList")
+    ?.addEventListener("click", async (e) => {
+      const btn = e.target.closest("[data-rating-action]");
+      if (!btn) return;
+
+      const id = btn.dataset.id;
+      const action = btn.dataset.ratingAction;
+      const notAllowed =
+        "Not allowed. Run the admin ratings SQL in Supabase first (supabase-reviews-admin).";
+
+      btn.disabled = true;
+      showRatingMessage("");
+
+      if (action === "delete") {
+        if (!confirm("Delete this rating permanently?")) {
+          btn.disabled = false;
+          return;
+        }
+        const { data, error } = await client
+          .from("reviews")
+          .delete()
+          .eq("id", id)
+          .select("id");
+        if (error) showRatingMessage("Delete failed: " + error.message);
+        else if (!data || !data.length) showRatingMessage(notAllowed);
+      } else {
+        const makeVisible = btn.dataset.visible !== "true";
+        const { data, error } = await client
+          .from("reviews")
+          .update({ is_approved: makeVisible })
+          .eq("id", id)
+          .select("id");
+        if (error) showRatingMessage("Update failed: " + error.message);
+        else if (!data || !data.length) showRatingMessage(notAllowed);
+      }
+
+      const msg = document.getElementById("ratingMessage")?.textContent;
+      await loadRatings();
+      if (msg) showRatingMessage(msg);
+    });
+
+  document
+    .getElementById("refreshRatingsButton")
+    ?.addEventListener("click", loadRatings);
+
   // CHECK ADMIN ACCESS
   async function checkAdminAccess(user) {
     const { data, error } = await client
@@ -59,6 +249,7 @@
     adminRole.textContent = "Account role: " + data.role;
 
     await loadProducts();
+    await loadRatings();
   }
 
   // PASSWORD RECOVERY
@@ -76,7 +267,8 @@
 
     try {
       const { error } = await client.auth.resetPasswordForEmail(email, {
-        redirectTo: "https://leydiluxe.netlify.app/admin/reset-password.html",
+        redirectTo:
+          "https://axshad-7.github.io/LEYDI-LUXE-/admin/reset-password.html",
       });
 
       if (error) throw error;
@@ -147,7 +339,7 @@
     const { data, error } = await client
       .from("products")
       .select(
-        "id, code, name, description, price, category, stock_quantity, image_path, image_url, is_active, is_sold_out",
+        "id, code, name, description, price, category, stock_quantity, image_path, image_paths, image_url, is_active, is_sold_out",
       )
       .order("created_at", { ascending: false });
 
@@ -178,28 +370,61 @@
 
     productList.innerHTML = filteredProducts
       .map((product) => {
-        let imageURL = "";
+        const photoPaths = getProductImagePaths(product);
 
-        if (product.image_path) {
+        const imageURLs = photoPaths.map((path) => {
           const { data: imageData } = client.storage
             .from(BUCKET_NAME)
-            .getPublicUrl(product.image_path);
+            .getPublicUrl(path);
 
-          imageURL = imageData.publicUrl;
-        } else if (product.image_url) {
-          imageURL = product.image_url;
+          return imageData.publicUrl;
+        });
+
+        if (imageURLs.length === 0 && product.image_url) {
+          imageURLs.push(product.image_url);
         }
 
-        const imageHTML = imageURL
+        const photoCount = imageURLs.length;
+
+        const imageHTML = photoCount
           ? `
-          <img
-            src="${escapeHTML(imageURL)}"
-            alt="${escapeHTML(product.name)}"
-            loading="lazy"
-            onerror="this.hidden=true; this.nextElementSibling.hidden=false;"
-          />
-          <div class="product-no-image" hidden>
-            Image unavailable
+          <div class="admin-gallery" data-gallery>
+            <div class="admin-gallery-slides">
+              ${imageURLs
+                .map(
+                  (url, index) => `
+                    <img
+                      src="${escapeHTML(url)}"
+                      alt="${escapeHTML(product.name)}"
+                      loading="lazy"
+                      data-gallery-slide
+                      ${index === 0 ? "" : "hidden"}
+                      onerror="this.hidden=true;"
+                    />
+                  `,
+                )
+                .join("")}
+            </div>
+
+            ${
+              photoCount > 1
+                ? `
+                  <button type="button" class="admin-gallery-btn admin-gallery-prev"
+                    data-gallery-dir="-1" aria-label="Previous image">
+                    &#8249;
+                  </button>
+
+                  <button type="button" class="admin-gallery-btn admin-gallery-next"
+                    data-gallery-dir="1" aria-label="Next image">
+                    &#8250;
+                  </button>
+
+                  <span class="admin-gallery-counter" data-gallery-counter>
+                    1/${photoCount}
+                  </span>
+                `
+                : ""
+            }
           </div>
         `
           : `
@@ -229,6 +454,7 @@
             </p>
 
             <p>Stock: ${escapeHTML(product.stock_quantity ?? 0)}</p>
+            <p class="photo-count">Photos: ${photoCount}/${MAX_PRODUCT_IMAGES}</p>
            <div class="product-card-actions">
 
 <button
@@ -280,7 +506,47 @@
 
     const formContainer = document.createElement("div");
     formContainer.id = "productFormContainer";
+  removedExistingImagePaths = [];
 
+const currentMainImagePath =
+  product?.image_path ||
+  getProductImagePaths(product)[0] ||
+  null;
+
+const currentMainImageUrl = currentMainImagePath
+  ? getPublicImageUrl(currentMainImagePath)
+  : product?.image_url || "";
+
+const currentGalleryPaths = product
+  ? [
+      ...new Set([
+        ...getProductImagePaths(product),
+        ...(product._galleryImagePaths || []),
+      ]),
+    ].filter((path) => path && path !== currentMainImagePath)
+  : [];
+
+const currentGalleryImagesHTML = currentGalleryPaths
+  .map(
+    (path) => `
+      <div class="existing-gallery-item">
+        <img
+          src="${escapeHTML(getPublicImageUrl(path))}"
+          alt="Current gallery image"
+          loading="lazy"
+        />
+
+        <button
+          type="button"
+          class="remove-existing-image"
+          data-remove-existing-image="${escapeHTML(path)}"
+        >
+          Remove
+        </button>
+      </div>
+    `,
+  )
+  .join("");
     formContainer.innerHTML = `
       <form id="productForm" class="product-form">
 
@@ -372,20 +638,32 @@
           value="${product ? escapeHTML(product.stock_quantity) : "0"}"
         />
 
-        <label for="productImage">Main Product Image</label>
+       <label for="productImage">Main Product Image</label>
+
 <input
   type="file"
   id="productImage"
   accept="image/jpeg,image/png,image/webp"
 />
 
-${
-  product?.image_path
-    ? "<p>Leave empty to keep the current main image.</p>"
-    : ""
-}
+<div
+  id="mainImagePreviewContainer"
+  class="existing-image-preview"
+  ${currentMainImageUrl ? "" : "hidden"}
+>
+  <img
+    id="mainImagePreview"
+    src="${escapeHTML(currentMainImageUrl)}"
+    alt="Current main product image"
+  />
 
-<label for="productGalleryImages">Additional Product Images</label>
+  <p id="mainImageStatus">
+    Current image saved. Choose a new image to replace it.
+  </p>
+</div>
+
+       <label for="productGalleryImages">Additional Product Images</label>
+
 <input
   type="file"
   id="productGalleryImages"
@@ -393,14 +671,39 @@ ${
   multiple
 />
 
-<p>Upload up to 4 additional images. Maximum 5 images per product, including the main image.</p>
+<div
+  id="existingGalleryPreview"
+  class="existing-gallery-preview"
+  ${currentGalleryPaths.length ? "" : "hidden"}
+>
+  <div class="existing-gallery-images">
+    ${currentGalleryImagesHTML}
+  </div>
 
-        ${
-          product?.image_path
-            ? "<p>Leave the image field empty to keep the current image.</p>"
-            : ""
-        }
+  <p>Current gallery images saved. New images will be added to these.</p>
+</div>
 
+<p>
+  Upload up to 4 additional images. Maximum 5 images per product,
+  including the main image.
+</p>
+
+        <section id="imageCropper" class="image-cropper" hidden>
+          <div class="cropper-heading">
+            <h3>Adjust product image</h3>
+            <p id="cropperStatus">Drag the image to reposition it, then adjust zoom.</p>
+          </div>
+          <div class="cropper-stage-wrap">
+            <canvas id="cropperCanvas" width="1200" height="1260" aria-label="Product image crop preview"></canvas>
+          </div>
+          <label for="cropperZoom" class="cropper-zoom-label">Zoom</label>
+          <input id="cropperZoom" class="cropper-zoom" type="range" min="1" max="3" step="0.01" value="1" />
+          <div class="cropper-actions">
+            <button type="button" id="applyImageCrop" class="cropper-apply">Use This Crop</button>
+          </div>
+          <p class="cropper-hint">The saved image will be 1200 × 1260 pixels. Crop all selected images before saving.</p>
+        </section>
+        <p id="cropperCompletion" class="cropper-completion" hidden>All selected images are cropped and ready to save.</p>
     
        <div class="product-form-actions">
 <button type="submit" id="saveProductButton" class="save-product-button">
@@ -429,6 +732,79 @@ ${
 
     addProductButton.textContent = "Close Form";
 
+    resetCropperState();
+    document
+      .getElementById("productImage")
+      .addEventListener("change", (event) => {
+        pendingMainFile = event.target.files[0] || null;
+        croppedMainImage = null;
+
+        if (pendingMainFile) {
+          const status = document.getElementById("mainImageStatus");
+
+          if (status) {
+            status.textContent =
+              "New image selected. Complete cropping to preview the replacement.";
+          }
+        }
+
+        rebuildCropJobs();
+      });
+
+    document
+      .getElementById("productGalleryImages")
+      .addEventListener("change", (event) => {
+        const files = Array.from(event.target.files || []);
+        if (files.length > 4) {
+          event.target.value = "";
+          pendingGalleryFiles = [];
+          croppedGalleryImages = [];
+          rebuildCropJobs();
+          document.getElementById("formMessage").textContent =
+            "You can select a maximum of 4 additional images.";
+          return;
+        }
+        pendingGalleryFiles = files;
+        croppedGalleryImages = new Array(files.length).fill(null);
+        rebuildCropJobs();
+      });
+
+    document
+      .getElementById("cropperZoom")
+      .addEventListener("input", (event) => {
+        cropZoom = Number(event.target.value);
+        drawCropPreview();
+      });
+
+    const cropCanvas = document.getElementById("cropperCanvas");
+    cropCanvas.addEventListener("pointerdown", (event) => {
+      if (!cropImage) return;
+      cropDragging = true;
+      cropLastPointer = { x: event.clientX, y: event.clientY };
+      cropCanvas.setPointerCapture(event.pointerId);
+    });
+    cropCanvas.addEventListener("pointermove", (event) => {
+      if (!cropDragging || !cropLastPointer) return;
+      const rect = cropCanvas.getBoundingClientRect();
+      cropPanX +=
+        (event.clientX - cropLastPointer.x) * (CROP_WIDTH / rect.width);
+      cropPanY +=
+        (event.clientY - cropLastPointer.y) * (CROP_HEIGHT / rect.height);
+      cropLastPointer = { x: event.clientX, y: event.clientY };
+      drawCropPreview();
+    });
+    const stopCropDrag = () => {
+      cropDragging = false;
+      cropLastPointer = null;
+    };
+    cropCanvas.addEventListener("pointerup", stopCropDrag);
+    cropCanvas.addEventListener("pointercancel", stopCropDrag);
+    cropCanvas.addEventListener("lostpointercapture", stopCropDrag);
+
+    document
+      .getElementById("applyImageCrop")
+      .addEventListener("click", applyCurrentCrop);
+
     document
       .getElementById("cancelProductButton")
       .addEventListener("click", () => {
@@ -442,6 +818,7 @@ ${
 
     clearProductFormButton?.addEventListener("click", () => {
       document.getElementById("productForm").reset();
+      resetCropperState();
       document.getElementById("formMessage").textContent = "";
     });
 
@@ -460,11 +837,191 @@ ${
   function closeProductForm() {
     const formContainer = document.getElementById("productFormContainer");
 
+    resetCropperState();
     if (formContainer) formContainer.remove();
     document.querySelector(".product-toolbar").style.display = "flex";
 
     editingProductId = null;
     addProductButton.textContent = "+ Add Product";
+  }
+
+  // IMAGE CROPPER HELPERS
+  function resetCropperState() {
+    if (cropObjectUrl) URL.revokeObjectURL(cropObjectUrl);
+    cropObjectUrl = null;
+    pendingMainFile = null;
+    pendingGalleryFiles = [];
+    croppedMainImage = null;
+    croppedGalleryImages = [];
+    cropJobs = [];
+    cropImage = null;
+    cropZoom = 1;
+    cropPanX = 0;
+    cropPanY = 0;
+    cropDragging = false;
+    cropLastPointer = null;
+
+    const panel = document.getElementById("imageCropper");
+    if (panel) panel.hidden = true;
+    const completion = document.getElementById("cropperCompletion");
+    if (completion) completion.hidden = true;
+  }
+
+  function rebuildCropJobs() {
+    cropJobs = [];
+    if (pendingMainFile && !croppedMainImage) {
+      cropJobs.push({ type: "main", index: 0, file: pendingMainFile });
+    }
+    pendingGalleryFiles.forEach((file, index) => {
+      if (!croppedGalleryImages[index]) {
+        cropJobs.push({ type: "gallery", index, file });
+      }
+    });
+    startNextCrop();
+  }
+
+  function startNextCrop() {
+    const panel = document.getElementById("imageCropper");
+    if (!panel) return;
+
+    if (!cropJobs.length) {
+      if (cropObjectUrl) URL.revokeObjectURL(cropObjectUrl);
+      cropObjectUrl = null;
+      cropImage = null;
+      panel.hidden = true;
+      const completion = document.getElementById("cropperCompletion");
+      if (
+        completion &&
+        (croppedMainImage || croppedGalleryImages.some(Boolean))
+      ) {
+        completion.hidden = false;
+      }
+      return;
+    }
+
+    const completion = document.getElementById("cropperCompletion");
+    if (completion) completion.hidden = true;
+    const job = cropJobs[0];
+    if (
+      !job.file ||
+      !["image/jpeg", "image/png", "image/webp"].includes(job.file.type)
+    ) {
+      document.getElementById("formMessage").textContent =
+        "Only JPG, PNG and WEBP images are allowed.";
+      cropJobs.shift();
+      startNextCrop();
+      return;
+    }
+
+    if (cropObjectUrl) URL.revokeObjectURL(cropObjectUrl);
+    cropObjectUrl = URL.createObjectURL(job.file);
+    cropImage = new Image();
+    cropImage.onload = () => {
+      cropBaseScale = Math.max(
+        CROP_WIDTH / cropImage.naturalWidth,
+        CROP_HEIGHT / cropImage.naturalHeight,
+      );
+      cropZoom = 1;
+      cropPanX = 0;
+      cropPanY = 0;
+      const zoomControl = document.getElementById("cropperZoom");
+      zoomControl.value = "1";
+      panel.hidden = false;
+      document.getElementById("cropperStatus").textContent =
+        `${job.type === "main" ? "Main image" : `Gallery image ${job.index + 1}`} · ${cropJobs.length} image${cropJobs.length === 1 ? "" : "s"} left to crop`;
+      drawCropPreview();
+    };
+    cropImage.onerror = () => {
+      document.getElementById("formMessage").textContent =
+        "This image could not be opened. Please choose another file.";
+      cropJobs.shift();
+      startNextCrop();
+    };
+    cropImage.src = cropObjectUrl;
+  }
+
+  function drawCropPreview() {
+    const canvas = document.getElementById("cropperCanvas");
+    if (!canvas || !cropImage || !cropImage.naturalWidth) return;
+
+    const context = canvas.getContext("2d");
+    const scale = cropBaseScale * cropZoom;
+    const drawWidth = cropImage.naturalWidth * scale;
+    const drawHeight = cropImage.naturalHeight * scale;
+    const maxPanX = Math.max(0, (drawWidth - CROP_WIDTH) / 2);
+    const maxPanY = Math.max(0, (drawHeight - CROP_HEIGHT) / 2);
+    cropPanX = Math.max(-maxPanX, Math.min(maxPanX, cropPanX));
+    cropPanY = Math.max(-maxPanY, Math.min(maxPanY, cropPanY));
+
+    const x = (CROP_WIDTH - drawWidth) / 2 + cropPanX;
+    const y = (CROP_HEIGHT - drawHeight) / 2 + cropPanY;
+    context.clearRect(0, 0, CROP_WIDTH, CROP_HEIGHT);
+    context.fillStyle = "#faf6ee";
+    context.fillRect(0, 0, CROP_WIDTH, CROP_HEIGHT);
+    context.drawImage(cropImage, x, y, drawWidth, drawHeight);
+  }
+
+  function applyCurrentCrop() {
+    if (!cropImage || !cropJobs.length) return;
+
+    const button = document.getElementById("applyImageCrop");
+    button.disabled = true;
+    button.textContent = "Processing...";
+
+    const canvas = document.getElementById("cropperCanvas");
+    canvas.toBlob(
+      (blob) => {
+        if (!blob) {
+          document.getElementById("formMessage").textContent =
+            "Could not process this image. Please try another image.";
+          button.disabled = false;
+          button.textContent = "Use This Crop";
+          return;
+        }
+
+        const job = cropJobs.shift();
+        const safeBaseName =
+          job.file.name.replace(/\.[^.]+$/, "") || "product-image";
+        const croppedFile = new File([blob], `${safeBaseName}-cropped.webp`, {
+          type: "image/webp",
+          lastModified: Date.now(),
+        });
+
+        if (job.type === "main") {
+          croppedMainImage = croppedFile;
+
+          const reader = new FileReader();
+
+          reader.onload = () => {
+            const preview = document.getElementById("mainImagePreview");
+            const container = document.getElementById(
+              "mainImagePreviewContainer",
+            );
+            const status = document.getElementById("mainImageStatus");
+
+            if (preview && container) {
+              preview.src = reader.result;
+              container.hidden = false;
+            }
+
+            if (status) {
+              status.textContent =
+                "New image ready. It will replace the current main image when you save.";
+            }
+          };
+
+          reader.readAsDataURL(croppedFile);
+        } else {
+          croppedGalleryImages[job.index] = croppedFile;
+        }
+
+        button.disabled = false;
+        button.textContent = "Use This Crop";
+        startNextCrop();
+      },
+      "image/webp",
+      0.94,
+    );
   }
 
   // VALIDATE AND UPLOAD IMAGE
@@ -479,7 +1036,10 @@ ${
       throw new Error("Image must be smaller than 5 MB.");
     }
 
-    const extension = imageFile.name.split(".").pop().toLowerCase();
+    const extension =
+      imageFile.type === "image/webp"
+        ? "webp"
+        : imageFile.name.split(".").pop().toLowerCase();
     const fileName = `${crypto.randomUUID()}.${extension}`;
 
     const { error } = await client.storage
@@ -507,6 +1067,7 @@ ${
     let uploadedImagePath = null;
     let uploadedGalleryPaths = [];
     let productSaved = false;
+
     try {
       const name = document.getElementById("productName").value.trim();
       const code = document.getElementById("productCode").value.trim();
@@ -515,37 +1076,34 @@ ${
         .getElementById("productDescription")
         .value.trim();
       const price = Number(document.getElementById("productPrice").value);
+
       const originalPriceInput = document
         .getElementById("productOriginalPrice")
         .value.trim();
 
       const originalPrice =
         originalPriceInput === "" ? null : Number(originalPriceInput);
+
       const stock = Number(document.getElementById("productStock").value);
-      const imageFile = document.getElementById("productImage").files[0];
-      const galleryFiles = Array.from(
-        document.getElementById("productGalleryImages").files,
-      );
 
-      if (galleryFiles.length > 4) {
-        throw new Error("You can upload a maximum of 4 additional images.");
+      if (pendingMainFile && !croppedMainImage) {
+        throw new Error(
+          "Please finish cropping the main product image before saving.",
+        );
+      }
+      if (
+        pendingGalleryFiles.some((file, index) => !croppedGalleryImages[index])
+      ) {
+        throw new Error(
+          "Please crop every selected gallery image before saving.",
+        );
       }
 
-      if (existingProduct && galleryFiles.length > 0) {
-        const { count, error } = await client
-          .from("product_images")
-          .select("*", { count: "exact", head: true })
-          .eq("product_id", existingProduct.id);
+      const imageFile = croppedMainImage;
+      const galleryFiles = croppedGalleryImages.filter(Boolean);
 
-        if (error) throw error;
-
-        if ((count || 0) + galleryFiles.length > 4) {
-          throw new Error(
-            `This product already has ${count} additional images. You can add only ${4 - count} more.`,
-          );
-        }
-      }
       const isActive = true;
+
       if (!name || !code || !category) {
         throw new Error("Please complete all required fields.");
       }
@@ -553,6 +1111,7 @@ ${
       if (!Number.isFinite(price) || price < 0) {
         throw new Error("Enter a valid product price.");
       }
+
       if (
         originalPrice !== null &&
         (!Number.isFinite(originalPrice) || originalPrice < price)
@@ -561,14 +1120,66 @@ ${
           "Original price must be valid and equal to or higher than the selling price.",
         );
       }
+
       if (!Number.isInteger(stock) || stock < 0) {
         throw new Error("Enter a valid stock quantity.");
       }
 
-      // UPLOAD A NEW IMAGE IF SELECTED
+      if (galleryFiles.length > 4) {
+        throw new Error("You can upload a maximum of 4 additional images.");
+      }
+
+      // GET EXISTING IMAGES
+      let oldMainImage =
+        existingProduct?.image_path ||
+        getProductImagePaths(existingProduct)[0] ||
+        null;
+      let oldGalleryPaths = [];
+
+      if (existingProduct) {
+        const { data: galleryData, error: galleryFetchError } = await client
+          .from("product_images")
+          .select("image_path, sort_order")
+          .eq("product_id", existingProduct.id)
+          .order("sort_order", { ascending: true });
+
+        if (galleryFetchError) throw galleryFetchError;
+
+        oldGalleryPaths = [
+          ...new Set([
+            ...getProductImagePaths(existingProduct).filter(
+              (path) => path !== oldMainImage,
+            ),
+            ...(galleryData || []).map((item) => item.image_path),
+          ]),
+        ];
+      }
+
+      if (oldGalleryPaths.length + galleryFiles.length > 4) {
+        throw new Error(
+          `This product already has ${oldGalleryPaths.length} additional images. You can add only ${4 - oldGalleryPaths.length} more.`,
+        );
+      }
+
+      // UPLOAD NEW MAIN IMAGE
       if (imageFile) {
         uploadedImagePath = await uploadProductImage(imageFile);
       }
+
+      // UPLOAD NEW GALLERY IMAGES
+      for (const file of galleryFiles) {
+        const path = await uploadProductImage(file);
+        uploadedGalleryPaths.push(path);
+      }
+
+      const mainImage = uploadedImagePath || oldMainImage;
+
+      const allGalleryPaths = [...oldGalleryPaths, ...uploadedGalleryPaths];
+
+      const allImagePaths = [
+        ...(mainImage ? [mainImage] : []),
+        ...allGalleryPaths,
+      ];
 
       const productData = {
         name,
@@ -579,14 +1190,13 @@ ${
         original_price: originalPrice,
         stock_quantity: stock,
         is_active: isActive,
+        image_path: mainImage,
+        image_paths: allImagePaths,
       };
-
-      if (uploadedImagePath) {
-        productData.image_path = uploadedImagePath;
-      }
 
       let savedProductId;
 
+      // UPDATE EXISTING PRODUCT
       if (existingProduct) {
         const { error } = await client
           .from("products")
@@ -598,18 +1208,18 @@ ${
         savedProductId = existingProduct.id;
         productSaved = true;
 
-        if (uploadedImagePath && existingProduct.image_path) {
+        // REMOVE OLD MAIN IMAGE AFTER SUCCESSFUL UPDATE
+        if (uploadedImagePath && oldMainImage) {
           const { error: imageError } = await client.storage
             .from(BUCKET_NAME)
-            .remove([existingProduct.image_path]);
+            .remove([oldMainImage]);
 
           if (imageError) {
-            console.error("Previous image cleanup failed:", imageError);
+            console.error("Previous main image cleanup failed:", imageError);
           }
         }
       } else {
-        productData.image_path = uploadedImagePath;
-
+        // INSERT NEW PRODUCT
         const { data, error } = await client
           .from("products")
           .insert(productData)
@@ -622,20 +1232,13 @@ ${
         productSaved = true;
       }
 
-      // UPLOAD ADDITIONAL GALLERY IMAGES
-      if (galleryFiles.length > 0) {
-        const galleryRecords = [];
-
-        for (const file of galleryFiles) {
-          const imagePath = await uploadProductImage(file);
-          uploadedGalleryPaths.push(imagePath);
-
-          galleryRecords.push({
-            product_id: savedProductId,
-            image_path: imagePath,
-            sort_order: galleryRecords.length + 1,
-          });
-        }
+      // SAVE NEW GALLERY RECORDS
+      if (uploadedGalleryPaths.length > 0) {
+        const galleryRecords = uploadedGalleryPaths.map((path, index) => ({
+          product_id: savedProductId,
+          image_path: path,
+          sort_order: oldGalleryPaths.length + index + 1,
+        }));
 
         const { error: galleryError } = await client
           .from("product_images")
@@ -653,16 +1256,20 @@ ${
           : "Product added successfully.",
       );
     } catch (error) {
-      // CLEAN UP NEW IMAGES IF NECESSARY
-      if (uploadedGalleryPaths.length > 0) {
-        await client.storage.from(BUCKET_NAME).remove(uploadedGalleryPaths);
-      }
+      // CLEAN UP NEW IMAGES IF THE PRODUCT WAS NOT SAVED
+      if (!productSaved) {
+        const pathsToRemove = [
+          ...(uploadedImagePath ? [uploadedImagePath] : []),
+          ...uploadedGalleryPaths,
+        ];
 
-      if (uploadedImagePath && !productSaved) {
-        await client.storage.from(BUCKET_NAME).remove([uploadedImagePath]);
+        if (pathsToRemove.length > 0) {
+          await client.storage.from(BUCKET_NAME).remove(pathsToRemove);
+        }
       }
 
       formMessage.textContent = error.message;
+      console.error("Product save failed:", error);
     } finally {
       saveButton.disabled = false;
       saveButton.textContent = existingProduct
@@ -675,6 +1282,38 @@ ${
     const editButton = event.target.closest("[data-edit-id]");
     const deleteButton = event.target.closest("[data-delete-id]");
     const soldOutButton = event.target.closest("[data-sold-out-id]");
+
+    // PRODUCT IMAGE GALLERY NAVIGATION
+    const galleryButton = event.target.closest("[data-gallery-dir]");
+
+    if (galleryButton) {
+      const gallery = galleryButton.closest("[data-gallery]");
+      const slides = gallery.querySelectorAll("[data-gallery-slide]");
+      const counter = gallery.querySelector("[data-gallery-counter]");
+
+      if (slides.length > 1) {
+        let currentIndex = Number(gallery.dataset.currentIndex || 0);
+
+        currentIndex =
+          (currentIndex +
+            Number(galleryButton.dataset.galleryDir) +
+            slides.length) %
+          slides.length;
+
+        gallery.dataset.currentIndex = currentIndex;
+
+        slides.forEach((slide, index) => {
+          slide.hidden = index !== currentIndex;
+        });
+
+        if (counter) {
+          counter.textContent = `${currentIndex + 1}/${slides.length}`;
+        }
+      }
+
+      return;
+    }
+
     // UPDATE SOLD OUT STATUS
     if (soldOutButton) {
       const productId = soldOutButton.dataset.soldOutId;
@@ -713,7 +1352,7 @@ ${
       const { data, error } = await client
         .from("products")
         .select(
-          "id, code, name, description, price, original_price, category, stock_quantity, image_path, is_active",
+          "id, code, name, description, price, original_price, category, stock_quantity, image_path, image_paths, is_active",
         )
         .eq("id", productId)
         .single();
@@ -722,6 +1361,23 @@ ${
         showProductMessage("Could not open product: " + error.message);
         return;
       }
+
+      const { data: galleryData, error: galleryError } = await client
+        .from("product_images")
+        .select("image_path, sort_order")
+        .eq("product_id", productId)
+        .order("sort_order", { ascending: true });
+
+      if (galleryError) {
+        showProductMessage(
+          "Could not load existing gallery images: " + galleryError.message,
+        );
+        return;
+      }
+
+      data._galleryImagePaths = (galleryData || []).map(
+        (item) => item.image_path,
+      );
 
       showProductForm(data);
       return;
@@ -740,7 +1396,7 @@ ${
 
       const { data: product, error: fetchError } = await client
         .from("products")
-        .select("image_path")
+        .select("image_path, image_paths")
         .eq("id", productId)
         .single();
 
@@ -763,10 +1419,11 @@ ${
 
       let message = "Product deleted successfully.";
 
-      if (product.image_path) {
+      const deletePaths = getProductImagePaths(product);
+      if (deletePaths.length) {
         const { error: storageError } = await client.storage
           .from(BUCKET_NAME)
-          .remove([product.image_path]);
+          .remove(deletePaths);
 
         if (storageError) {
           message =

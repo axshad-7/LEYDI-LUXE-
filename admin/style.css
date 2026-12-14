@@ -1772,3 +1772,320 @@ body:has(.dashboard:not([hidden])) {
   color: #ffffff;
   border: none;
 }
+
+.photo-count {
+  font-weight: 600;
+}
+
+/* Ratings section */
+.rating-subtitle {
+  margin: 22px 0 4px;
+  font-family: Georgia, serif;
+  font-size: 18px;
+  font-weight: 400;
+  color: #493b2e;
+}
+.rating-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid #eee8de;
+  font-size: 14px;
+  color: #28251f;
+}
+.rating-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.rating-meta {
+  font-size: 12px;
+  color: #918679;
+}
+.rating-avg {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+.rating-stars {
+  color: #9b8050;
+  letter-spacing: 2px;
+}
+.rating-comment {
+  margin-top: 2px;
+  font-size: 13px;
+  color: #6d6358;
+  overflow-wrap: anywhere;
+}
+.rating-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+}
+.rating-badge.visible {
+  background: #e3f0e8;
+  color: #2f6b4f;
+}
+.rating-badge.hidden {
+  background: #f6e3df;
+  color: #a3321f;
+}
+.rating-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+.rating-btn {
+  width: auto;
+  min-width: 68px;
+  margin: 0;
+  padding: 6px 12px;
+  border: 1px solid #d9d1c3;
+  border-radius: 8px;
+  background: #fff;
+  color: #493b2e;
+  font-size: 12px;
+  cursor: pointer;
+}
+.rating-btn:hover {
+  background: #f7f5f0;
+}
+.rating-btn.danger {
+  border-color: #e7bdb6;
+  color: #a3321f;
+}
+#refreshRatingsButton {
+  width: auto;
+}
+
+/* ADMIN PRODUCT IMAGE GALLERY */
+#productList .admin-gallery {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+
+#productList .admin-gallery-slides {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#productList .admin-gallery-slides img[data-gallery-slide] {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+/* Circular navigation arrows, matching storefront */
+#productList .admin-gallery-btn {
+  position: absolute;
+  top: 50%;
+  margin-top: -16px;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+  color: #222;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+#productList .admin-gallery-prev {
+  left: 8px;
+}
+
+#productList .admin-gallery-next {
+  right: 8px;
+}
+
+/* Image counter */
+#productList .admin-gallery-counter {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  z-index: 3;
+  padding: 3px 7px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.85);
+  color: #3d2410;
+  font-size: 11px;
+}
+
+/* =====================================================
+   PRODUCT IMAGE CROPPER
+   Uses the same 1:1.05 ratio as the storefront product cards.
+===================================================== */
+.image-cropper {
+  width: 100%;
+  margin: 22px 0 12px;
+  padding: 20px;
+  border: 1px solid #e9e2d7;
+  border-radius: 12px;
+  background: #fbf8f2;
+}
+
+.cropper-heading h3 {
+  margin: 0 0 5px;
+  color: #493b2e;
+  font-family: Georgia, serif;
+  font-size: 20px;
+  font-weight: 400;
+}
+
+.cropper-heading p,
+.cropper-hint {
+  margin: 0;
+  color: #81776b;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.cropper-stage-wrap {
+  width: min(100%, 360px);
+  margin: 16px auto;
+  overflow: hidden;
+  border: 1px solid #dfd4c4;
+  border-radius: 8px;
+  background: #faf6ee;
+  box-shadow: 0 5px 18px rgba(65, 48, 30, 0.08);
+}
+
+#cropperCanvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1.05;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+#cropperCanvas:active {
+  cursor: grabbing;
+}
+
+.cropper-zoom-label {
+  display: block;
+  width: min(100%, 360px);
+  margin: 14px auto 6px;
+  color: #504b43;
+  font-size: 12px;
+}
+
+.cropper-zoom {
+  display: block;
+  width: min(100%, 360px);
+  height: 24px;
+  margin: 0 auto 14px;
+  padding: 0;
+  accent-color: #a68a59;
+  cursor: pointer;
+}
+
+.cropper-actions {
+  display: flex;
+  justify-content: center;
+}
+
+.cropper-actions button {
+  width: auto;
+  min-width: 180px;
+  margin: 6px 0 12px;
+  padding: 12px 22px;
+  border-radius: 7px;
+  background: #493b2e;
+  color: #f7f1e7;
+  font-size: 12px;
+  letter-spacing: 0.5px;
+}
+
+.cropper-actions button:hover {
+  background: #6b5036;
+}
+
+.cropper-actions button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.cropper-hint {
+  text-align: center;
+}
+
+.cropper-completion {
+  margin: 12px 0;
+  color: #386b4c;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+@media (max-width: 520px) {
+  .image-cropper {
+    padding: 14px;
+  }
+}
+
+/* EXISTING PRODUCT IMAGE PREVIEWS */
+
+.existing-image-preview {
+  margin: 12px 0 22px;
+  padding: 14px;
+  background: #f1e6d8;
+  border-radius: 14px;
+}
+
+.existing-image-preview img {
+  display: block;
+  width: 150px;
+  aspect-ratio: 1 / 1.05;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+.existing-image-preview p,
+.existing-gallery-preview p {
+  margin: 10px 0 0;
+  color: #3d2410;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.existing-gallery-preview {
+  margin: 12px 0 22px;
+  padding: 14px;
+  background: #f1e6d8;
+  border-radius: 14px;
+}
+
+.existing-gallery-images {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.existing-gallery-images img {
+  width: 90px;
+  aspect-ratio: 1 / 1.05;
+  object-fit: cover;
+  border-radius: 9px;
+}

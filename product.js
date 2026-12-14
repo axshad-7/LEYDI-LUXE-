@@ -814,6 +814,19 @@
     const addCartButton = document.getElementById("detailAddToCart");
     const buyNowButton = document.getElementById("detailBuyNow");
     const wishlistButton = document.getElementById("detailWishlist");
+    // MOBILE STICKY PURCHASE BAR
+    const stickyPurchaseBar = document.createElement("div");
+    stickyPurchaseBar.className = "sticky-purchase-bar";
+    stickyPurchaseBar.innerHTML = `
+  <button type="button" class="detail-add-cart sticky-add-cart">
+    Add to Cart
+  </button>
+  <button type="button" class="detail-buy-now sticky-buy-now">
+    Buy Now
+  </button>
+`;
+
+    document.body.appendChild(stickyPurchaseBar);
 
     function updateDetailCartButton() {
       const storedCart = readStoredData("leydiluxe-cart");
@@ -877,6 +890,18 @@
     buyNowButton?.addEventListener("click", () => {
       if (buyNowModal) buyNowModal.hidden = false;
     });
+    // STICKY PURCHASE BUTTON ACTIONS
+    stickyPurchaseBar
+      .querySelector(".sticky-add-cart")
+      .addEventListener("click", () => {
+        addCartButton?.click();
+      });
+
+    stickyPurchaseBar
+      .querySelector(".sticky-buy-now")
+      .addEventListener("click", () => {
+        buyNowButton?.click();
+      });
 
     closeBuyNow?.addEventListener("click", () => {
       buyNowModal.hidden = true;

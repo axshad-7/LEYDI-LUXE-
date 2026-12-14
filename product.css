@@ -1,17 +1,22 @@
 .product-detail-page {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 35px 24px 70px;
+  padding: 28px 24px 70px;
   color: var(--ink);
   font-family: "Jost", sans-serif;
 }
 
 .back-to-shop {
   display: inline-block;
-  margin-bottom: 30px;
+  margin-bottom: 22px;
   color: var(--ink-soft);
   text-decoration: none;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
+  transition: color 0.2s ease;
+}
+
+.back-to-shop:hover {
+  color: var(--gold);
 }
 
 .back-to-shop:hover {
@@ -36,17 +41,17 @@
 }
 
 .product-main-image {
+  position: relative;
   width: 100%;
   aspect-ratio: 1 / 1;
   background: var(--bg-soft);
-  border-radius: 18px;
+  border-radius: 12px;
   overflow: hidden;
 }
-
 .product-main-image img {
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
 }
 
 .product-gallery-thumbnails {
@@ -105,16 +110,16 @@
 
 .product-detail-description {
   color: var(--ink-soft);
-  line-height: 1.8;
+  font-size: 0.95rem;
+  line-height: 1.6;
   white-space: pre-line;
-  margin-bottom: 25px;
+  margin-bottom: 18px;
 }
 
 .product-detail-stock {
-  font-size: 0.9rem;
-  margin-bottom: 20px;
+  font-size: 0.88rem;
+  margin-bottom: 14px;
 }
-
 .related-products-section {
   margin-top: 90px;
 }
@@ -163,7 +168,7 @@
 
 @media (max-width: 767px) {
   .product-detail-page {
-    padding: 22px 16px 50px;
+    padding: 22px 16px 110px;
   }
 
   .product-detail-layout {
@@ -181,6 +186,15 @@
 
   .related-product-card {
     flex-basis: 165px;
+  }
+  .product-detail-actions {
+    gap: 10px;
+  }
+
+  .detail-add-cart,
+  .detail-buy-now {
+    min-height: 48px;
+    font-size: 0.85rem;
   }
 }
 
@@ -302,7 +316,7 @@
   display: flex;
   align-items: stretch;
   gap: 12px;
-  margin-top: 28px;
+  margin-top: 0;
 }
 
 .detail-add-cart,
@@ -398,4 +412,46 @@
 .product-main-image .detail-wishlist.active {
   color: #a33b42;
   border-color: #a33b42;
+}
+/* MOBILE STICKY PURCHASE BAR */
+
+.sticky-purchase-bar {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .sticky-purchase-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 999;
+    display: flex;
+    gap: 10px;
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    background: rgba(250, 246, 238, 0.97);
+    border-top: 1px solid rgba(176, 141, 87, 0.25);
+    box-shadow: 0 -4px 18px rgba(36, 31, 26, 0.08);
+  }
+
+  .sticky-purchase-bar button {
+    flex: 1;
+    min-height: 48px;
+    border-radius: 12px;
+    font-family: "Jost", sans-serif;
+    font-size: 0.88rem;
+    font-weight: 500;
+  }
+
+  .sticky-purchase-bar .sticky-add-cart {
+    background: #422510;
+    color: #d8bd8b;
+    border: 1px solid #422510;
+  }
+
+  .sticky-purchase-bar .sticky-buy-now {
+    background: #d8bd8b;
+    color: #422510;
+    border: 1px solid #422510;
+  }
 }
