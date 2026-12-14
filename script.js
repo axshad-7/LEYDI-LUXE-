@@ -9,7 +9,7 @@
    Replace these with your real details before publishing.
 ------------------------------------------------------------------ */
 const CONFIG = {
-  whatsappNumber: "918714784331", // country code + number, no + or spaces
+  whatsappNumber: "918113962026", // country code + number, no + or spaces
   instagramHandle: "leydiluxe",
 };
 

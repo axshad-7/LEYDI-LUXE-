@@ -34,9 +34,9 @@
     return data.publicUrl;
   }
 
-let editingProductId = null;
-let selectedCategory = "All Pieces";
-let removedExistingImagePaths = [];
+  let editingProductId = null;
+  let selectedCategory = "All Pieces";
+  let removedExistingImagePaths = [];
 
   // IMAGE CROPPER STATE
   const CROP_WIDTH = 1200;
@@ -506,29 +506,27 @@ let removedExistingImagePaths = [];
 
     const formContainer = document.createElement("div");
     formContainer.id = "productFormContainer";
-  removedExistingImagePaths = [];
+    removedExistingImagePaths = [];
 
-const currentMainImagePath =
-  product?.image_path ||
-  getProductImagePaths(product)[0] ||
-  null;
+    const currentMainImagePath =
+      product?.image_path || getProductImagePaths(product)[0] || null;
 
-const currentMainImageUrl = currentMainImagePath
-  ? getPublicImageUrl(currentMainImagePath)
-  : product?.image_url || "";
+    const currentMainImageUrl = currentMainImagePath
+      ? getPublicImageUrl(currentMainImagePath)
+      : product?.image_url || "";
 
-const currentGalleryPaths = product
-  ? [
-      ...new Set([
-        ...getProductImagePaths(product),
-        ...(product._galleryImagePaths || []),
-      ]),
-    ].filter((path) => path && path !== currentMainImagePath)
-  : [];
+    const currentGalleryPaths = product
+      ? [
+          ...new Set([
+            ...getProductImagePaths(product),
+            ...(product._galleryImagePaths || []),
+          ]),
+        ].filter((path) => path && path !== currentMainImagePath)
+      : [];
 
-const currentGalleryImagesHTML = currentGalleryPaths
-  .map(
-    (path) => `
+    const currentGalleryImagesHTML = currentGalleryPaths
+      .map(
+        (path) => `
       <div class="existing-gallery-item">
         <img
           src="${escapeHTML(getPublicImageUrl(path))}"
@@ -545,8 +543,8 @@ const currentGalleryImagesHTML = currentGalleryPaths
         </button>
       </div>
     `,
-  )
-  .join("");
+      )
+      .join("");
     formContainer.innerHTML = `
       <form id="productForm" class="product-form">
 
@@ -729,7 +727,32 @@ const currentGalleryImagesHTML = currentGalleryPaths
     `;
 
     productList.parentNode.insertBefore(formContainer, productList);
+    // REMOVE EXISTING GALLERY IMAGE
+    formContainer.addEventListener("click", (event) => {
+      const removeButton = event.target.closest("[data-remove-existing-image]");
 
+      if (!removeButton) return;
+
+      const imagePath = removeButton.dataset.removeExistingImage;
+
+      if (!imagePath) return;
+
+      if (!removedExistingImagePaths.includes(imagePath)) {
+        removedExistingImagePaths.push(imagePath);
+      }
+
+      removeButton.closest(".existing-gallery-item")?.remove();
+
+      const remainingImages = formContainer.querySelectorAll(
+        ".existing-gallery-item",
+      );
+
+      const galleryPreview = document.getElementById("existingGalleryPreview");
+
+      if (galleryPreview && remainingImages.length === 0) {
+        galleryPreview.hidden = true;
+      }
+    });
     addProductButton.textContent = "Close Form";
 
     resetCropperState();
@@ -1152,7 +1175,7 @@ const currentGalleryImagesHTML = currentGalleryPaths
             ),
             ...(galleryData || []).map((item) => item.image_path),
           ]),
-        ];
+        ].filter((path) => !removedExistingImagePaths.includes(path));
       }
 
       if (oldGalleryPaths.length + galleryFiles.length > 4) {
@@ -1246,7 +1269,26 @@ const currentGalleryImagesHTML = currentGalleryPaths
 
         if (galleryError) throw galleryError;
       }
+      // DELETE REMOVED GALLERY IMAGES
+      if (existingProduct && removedExistingImagePaths.length > 0) {
+        const { error: deleteGalleryError } = await client
+          .from("product_images")
+          .delete()
+          .eq("product_id", savedProductId)
+          .in("image_path", removedExistingImagePaths);
 
+        if (deleteGalleryError) {
+          console.error("Gallery database cleanup failed:", deleteGalleryError);
+        } else {
+          const { error: storageError } = await client.storage
+            .from(BUCKET_NAME)
+            .remove(removedExistingImagePaths);
+
+          if (storageError) {
+            console.error("Gallery storage cleanup failed:", storageError);
+          }
+        }
+      }
       closeProductForm();
       await loadProducts();
 
